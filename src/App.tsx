@@ -495,6 +495,7 @@ function SignIn({ onContinue, initialError = "" }: {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => { if (initialError) setError(initialError); }, [initialError]);
 
@@ -505,6 +506,7 @@ function SignIn({ onContinue, initialError = "" }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     const form = event.currentTarget;
     const invalidField = form.querySelector<HTMLInputElement>(":invalid");
     if (invalidField) {
@@ -514,6 +516,7 @@ function SignIn({ onContinue, initialError = "" }: {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const user = await authenticate(mode === "signin" ? "login" : "signup", mode === "signin"
         ? { username: username.trim(), password }
@@ -526,7 +529,11 @@ function SignIn({ onContinue, initialError = "" }: {
           });
       await onContinue(mapApiUser(user), mode === "create");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "We couldn’t connect to your account. Please try again.");
+      setError(error instanceof TypeError
+        ? "We couldn’t reach the account service. Check your connection and try again. The service may take up to a minute to wake after inactivity."
+        : error instanceof Error ? error.message : "We couldn’t connect to your account. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -558,7 +565,7 @@ function SignIn({ onContinue, initialError = "" }: {
               : "Ask a grown-up to help you create your account."}
           </p>
 
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit} noValidate aria-busy={isSubmitting}>
             {mode === "create" && (
               <>
                 <div className="field-row">
@@ -611,14 +618,19 @@ function SignIn({ onContinue, initialError = "" }: {
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
             />
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="primary-button" type="submit">
-              {mode === "signin" ? "Let’s go!" : "Create my account"}
+            {isSubmitting && (
+              <p className="muted" role="status">
+                Connecting to your account... The first connection after a quiet period can take up to a minute.
+              </p>
+            )}
+            <button className="primary-button" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Connecting..." : mode === "signin" ? "Let’s go!" : "Create my account"}
               <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
             </button>
           </form>
 
           <div className="divider"><span>OR</span></div>
-          <button className="text-button" type="button" onClick={switchMode}>
+          <button className="text-button" type="button" onClick={switchMode} disabled={isSubmitting}>
             {mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
           </button>
           <p className="grownup-note">
