@@ -83,7 +83,13 @@ export async function saveProfile(
 ) {
   return apiRequest<{ user: ApiUser }>("/api/me/profile", {
     method: "PUT",
-    body: JSON.stringify({ profile, ...account }),
+    body: JSON.stringify({
+      profile,
+      firstName: account?.firstName,
+      lastName: account?.lastName,
+      username: account?.username,
+      email: account?.email,
+    }),
   });
 }
 
