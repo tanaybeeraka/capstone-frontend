@@ -60,10 +60,12 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, aut
 export async function authenticate(
   mode: "login" | "signup",
   body: Record<string, string>,
+  signal?: AbortSignal,
 ) {
   const result = await apiRequest<{ token: string; user: ApiUser }>(`/api/auth/${mode}`, {
     method: "POST",
     body: JSON.stringify(body),
+    signal,
   }, false);
   window.localStorage.setItem(tokenKey, result.token);
   return result.user;

@@ -496,10 +496,14 @@ function SignIn({ onContinue, initialError = "" }: {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const authRequest = useRef<AbortController | null>(null);
 
   useEffect(() => { if (initialError) setError(initialError); }, [initialError]);
 
   function switchMode() {
+    authRequest.current?.abort();
+    authRequest.current = null;
+    setIsSubmitting(false);
     setMode(mode === "signin" ? "create" : "signin");
     setError("");
   }
@@ -517,6 +521,8 @@ function SignIn({ onContinue, initialError = "" }: {
     }
 
     setIsSubmitting(true);
+    const controller = new AbortController();
+    authRequest.current = controller;
     try {
       const user = await authenticate(mode === "signin" ? "login" : "signup", mode === "signin"
         ? { username: username.trim(), password }
@@ -526,14 +532,19 @@ function SignIn({ onContinue, initialError = "" }: {
             username: username.trim(),
             email: email.trim(),
             password,
-          });
+          }, controller.signal);
+      if (controller.signal.aborted) return;
       await onContinue(mapApiUser(user), mode === "create");
     } catch (error) {
+      if (controller.signal.aborted) return;
       setError(error instanceof TypeError
         ? "We couldn’t reach the account service. Check your connection and try again. The service may take up to a minute to wake after inactivity."
         : error instanceof Error ? error.message : "We couldn’t connect to your account. Please try again.");
     } finally {
-      setIsSubmitting(false);
+      if (authRequest.current === controller) {
+        authRequest.current = null;
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -630,8 +641,10 @@ function SignIn({ onContinue, initialError = "" }: {
           </form>
 
           <div className="divider"><span>OR</span></div>
-          <button className="text-button" type="button" onClick={switchMode} disabled={isSubmitting}>
-            {mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
+          <button className="text-button" type="button" onClick={switchMode}>
+            {isSubmitting
+              ? mode === "signin" ? "Cancel and create an account" : "Cancel and sign in"
+              : mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
           </button>
           <p className="grownup-note">
             <Icon size={17}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></Icon>
@@ -666,10 +679,14 @@ function Questionnaire({
   profile,
   setProfile,
   onDone,
+  isSaving,
+  error,
 }: {
   profile: Profile;
   setProfile: (profile: Profile) => void;
   onDone: () => void | Promise<void>;
+  isSaving: boolean;
+  error: string;
 }) {
   const [step, setStep] = useState(0);
   const questions = [
@@ -835,7 +852,7 @@ function Questionnaire({
     <main className="quiz-page">
       <header className="quiz-header">
         <BoneLogo />
-        <button className="quiet-button" type="button" onClick={onDone}>Finish later</button>
+        <button className="quiet-button" type="button" onClick={onDone} disabled={isSaving}>Finish later</button>
       </header>
       <div className="quiz-progress">
         <div className="progress-copy"><span>ABOUT YOU</span><strong>{step + 1} of {questions.length}</strong></div>
@@ -849,6 +866,12 @@ function Questionnaire({
         <p className="muted">{current.helper}</p>
         <p className="question-skip-note">Every question is optional. Select Next to skip.</p>
         <div className="question-content">{current.content}</div>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        {isSaving && (
+          <p className="muted" role="status">
+            Saving your answers… The account service may take up to a minute to wake after inactivity.
+          </p>
+        )}
         <div className="quiz-actions">
           <button className="back-button" type="button" disabled={step === 0} onClick={() => setStep(step - 1)}>
             <Icon><path d="M19 12H5M11 18l-6-6 6-6" /></Icon> Back
@@ -856,9 +879,10 @@ function Questionnaire({
           <button
             className="primary-button"
             type="button"
+            disabled={isSaving}
             onClick={() => (step === questions.length - 1 ? onDone() : setStep(step + 1))}
           >
-            {step === questions.length - 1 ? "Show my home" : "Next"}
+            {isSaving ? "Saving…" : step === questions.length - 1 ? "Show my home" : "Next"}
             <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
           </button>
         </div>
@@ -4937,6 +4961,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [account, setAccount] = useState<Account | null>(null);
   const [apiError, setApiError] = useState("");
+  const [isSavingOnboarding, setIsSavingOnboarding] = useState(false);
   const accountMutationQueue = useRef(Promise.resolve());
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
   const [leaderboardError, setLeaderboardError] = useState("");
@@ -5018,7 +5043,12 @@ export default function App() {
         <Questionnaire
           profile={profile}
           setProfile={setProfile}
+          isSaving={isSavingOnboarding}
+          error={apiError}
           onDone={async () => {
+            if (isSavingOnboarding) return;
+            setIsSavingOnboarding(true);
+            setApiError("");
             try {
               if (account) {
                 const normalizedProfile = normalizeProfile(profile);
@@ -5028,7 +5058,11 @@ export default function App() {
               }
               setScreen("home");
             } catch (error) {
-              setApiError(error instanceof Error ? error.message : "Your profile couldn’t be saved.");
+              setApiError(error instanceof TypeError
+                ? "We couldn’t reach the account service. Check that your backend is awake and its CORS_ORIGIN includes your exact Netlify site URL."
+                : error instanceof Error ? error.message : "Your profile couldn’t be saved.");
+            } finally {
+              setIsSavingOnboarding(false);
             }
           }}
         />
