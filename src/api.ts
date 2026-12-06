@@ -24,7 +24,8 @@ export type ApiUser = {
   lesson2FinalQuizCompleted: boolean;
   lesson3QuizCompleted: boolean;
   lesson4QuizCompleted: boolean;
-  lessonProgress: { lessonIndex: 0 | 1 | 2 | 3; slideIndex: number } | null;
+  lesson5QuizCompleted: boolean;
+  lessonProgress: { lessonIndex: 0 | 1 | 2 | 3 | 4; slideIndex: number } | null;
   ownedSkins: string[];
   equippedSkin: string;
   streak: { count: number; lastActiveDate: string | null };

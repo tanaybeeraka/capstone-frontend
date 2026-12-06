@@ -329,7 +329,7 @@ function LessonSlideStack({ slideKey, children }: { slideKey: string | number; c
 }
 
 type LessonProgress = {
-  lessonIndex: 0 | 1 | 2 | 3;
+  lessonIndex: 0 | 1 | 2 | 3 | 4;
   slideIndex: number;
 };
 
@@ -349,6 +349,7 @@ type Account = {
   lesson2FinalQuizScoringCompleted?: boolean;
   lesson3QuizCompleted?: boolean;
   lesson4QuizCompleted?: boolean;
+  lesson5QuizCompleted?: boolean;
   lessonProgress?: LessonProgress;
   streak?: { count: number; lastActiveDate: string | null };
 };
@@ -375,6 +376,7 @@ function mapApiUser(user: ApiUser): Account {
     lesson2FinalQuizScoringCompleted: user.lesson2FinalQuizCompleted,
     lesson3QuizCompleted: user.lesson3QuizCompleted,
     lesson4QuizCompleted: user.lesson4QuizCompleted,
+    lesson5QuizCompleted: user.lesson5QuizCompleted,
     lessonProgress: user.lessonProgress ?? undefined,
     streak: user.streak,
   };
@@ -399,7 +401,8 @@ function hasCompletedOnboarding(account: Account) {
       account.lesson2QuizCompleted ||
       account.lesson2FinalQuizCompleted ||
       account.lesson3QuizCompleted ||
-      account.lesson4QuizCompleted,
+      account.lesson4QuizCompleted ||
+      account.lesson5QuizCompleted,
   );
 }
 
@@ -410,7 +413,8 @@ function getLessonProgress(account: Account | null): LessonProgress | undefined 
     (progress.lessonIndex !== 0 &&
       progress.lessonIndex !== 1 &&
       progress.lessonIndex !== 2 &&
-      progress.lessonIndex !== 3) ||
+      progress.lessonIndex !== 3 &&
+      progress.lessonIndex !== 4) ||
     !Number.isInteger(progress.slideIndex) ||
     progress.slideIndex < 0
   ) {
@@ -998,6 +1002,8 @@ const fractureSlides: {
     eyebrow: "BONES CAN GET HURT",
     title: "Bones are strong, but not unbreakable",
     illustration: "bone",
+    term: "Fracture",
+    pronunciation: "FRAK-cher",
     paragraphs: ["A very hard fall, hit, or twist can sometimes crack or break a bone."],
     points: ["A break can be a tiny crack or a bigger split.", "You cannot always see a broken bone from the outside."],
     question: "Can a broken bone always be seen from the outside?",
@@ -1069,6 +1075,7 @@ const fractureSlides: {
     eyebrow: "TWO WAYS TO DESCRIBE A FRACTURE",
     title: "A fracture can have two descriptions",
     illustration: "overview",
+    terms: ["Stable (STAY-bul) tells how the broken ends line up.", "Oblique (oh-BLEEK) tells which way the crack goes."],
     paragraphs: ["Stable or displaced tells how the broken ends line up. Oblique or transverse tells which way the crack goes."],
     points: ["A fracture can fit one word from each pair.", "For example, a fracture can be stable and transverse."],
     question: "Which words describe the direction of a crack?",
@@ -1100,6 +1107,7 @@ const fractureSlides: {
     eyebrow: "GET HELP",
     title: "Tell a grown-up right away",
     illustration: "help",
+    terms: ["Fracture (FRAK-cher) means a broken bone."],
     paragraphs: ["Stop playing and keep the hurt part still. Ask a grown-up for help—do not push, poke, or try to straighten it."],
     points: ["Get emergency help right away if a bone is showing, there is a lot of bleeding, or fingers or toes turn blue, cold, or numb.", "If you are not with a grown-up, call your local emergency number."],
     question: "What should you do if you think you broke a bone?",
@@ -1343,7 +1351,7 @@ function FractureLesson({
       <header className="lesson-topbar">
         <button className="lesson-back" type="button" onClick={onBack}>← Back to lessons</button>
         <BoneLogo />
-        <span className="lesson-top-progress">LESSON 2 OF 4</span>
+        <span className="lesson-top-progress">LESSON 2 OF 5</span>
       </header>
       <div className="fracture-lesson-wrap" aria-live="polite">
         <div className="bone-lesson-heading">
@@ -1478,12 +1486,24 @@ function FractureLesson({
   );
 }
 
+function LessonPronunciations({ items }: { items: { word: string; pronunciation: string }[] }) {
+  return (
+    <div className="lesson-pronunciations" aria-label="Word pronunciations">
+      <strong>Say it:</strong>{" "}
+      {items.map(({ word, pronunciation }, index) => (
+        <span key={word}>{index > 0 ? " · " : ""}{word} ({pronunciation})</span>
+      ))}
+    </div>
+  );
+}
+
 const healingSlides = [
   {
     eyebrow: "WHY DOES A FRACTURE HURT?",
     title: "Your body sends a pain message",
     paragraphs: ["A fracture can hurt because the bone and nearby tissues are injured. Nerves send pain messages to your brain to let you know something is wrong."],
     points: ["The area may feel sore or tender.", "Swelling can make the area feel tight and uncomfortable."],
+    vocabulary: [{ word: "Fracture", pronunciation: "FRAK-cher" }, { word: "Nerves", pronunciation: "NURVZ" }],
     question: "Why can a fracture hurt?",
     options: ["The bone and nearby tissues are injured.", "The bone has stopped being alive.", "Your muscles have turned into bone."],
     answer: 0,
@@ -1493,6 +1513,11 @@ const healingSlides = [
     title: "A clot forms, and helpers arrive",
     paragraphs: ["Tiny blood vessels break around the fracture. Blood gathers and clots there, while the body's early response brings swelling."],
     points: ["Immune cells come to clean up damaged tissue and help protect the area.", "This starts the repair process, but the bone still needs time and care to heal."],
+    vocabulary: [
+      { word: "Blood vessels", pronunciation: "BLOD VESS-ulz" },
+      { word: "Clot", pronunciation: "KLOT" },
+      { word: "Immune", pronunciation: "ih-MYOON" },
+    ],
     question: "What do immune cells do near a fracture?",
     options: ["Help clean up damaged tissue.", "Make the bone move around.", "Turn the swelling into a bruise."],
     answer: 0,
@@ -1502,6 +1527,10 @@ const healingSlides = [
     title: "The body makes a soft callus",
     paragraphs: ["Next, the body builds a soft bridge made of cartilage and other repair tissue around the break. This is called a soft callus."],
     points: ["The soft callus helps connect the broken ends.", "It is not hard bone yet, so the area needs protection while healing."],
+    vocabulary: [
+      { word: "Cartilage", pronunciation: "KAR-tuh-lij" },
+      { word: "Callus", pronunciation: "KAL-us" },
+    ],
     question: "What is the soft callus made of at first?",
     options: ["Soft cartilage and repair tissue.", "A new layer of skin.", "A metal-like shell."],
     answer: 0,
@@ -1511,6 +1540,10 @@ const healingSlides = [
     title: "The soft bridge hardens into bone",
     paragraphs: ["Over time, the soft callus is replaced by harder bone. Later, the bone keeps remodeling and gets closer to its usual shape and strength."],
     points: ["Healing takes time, and the timing is different for each person.", "A health professional checks the fracture and guides care, like using a cast when needed."],
+    vocabulary: [
+      { word: "Remodeling", pronunciation: "ree-MOD-uh-ling" },
+      { word: "Fracture", pronunciation: "FRAK-cher" },
+    ],
     question: "What happens to the soft callus as healing continues?",
     options: ["It gradually hardens into new bone.", "It disappears in one day.", "It changes into a muscle."],
     answer: 0,
@@ -1847,7 +1880,7 @@ function HealingLesson({
       <header className="lesson-topbar">
         <button className="lesson-back" type="button" onClick={onBack}>← Back to lessons</button>
         <BoneLogo />
-        <span className="lesson-top-progress">LESSON 3 OF 4</span>
+        <span className="lesson-top-progress">LESSON 3 OF 5</span>
       </header>
       <div className="fracture-lesson-wrap" aria-live="polite">
         <div className="bone-lesson-heading">
@@ -1873,6 +1906,7 @@ function HealingLesson({
             <div className="fracture-slide-copy">
               <span className="eyebrow">{currentSlide.eyebrow}</span>
               <h1>{currentSlide.title}</h1>
+              <LessonPronunciations items={currentSlide.vocabulary} />
               {currentSlide.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               <ul className="fracture-points">
                 {currentSlide.points.map((point) => <li key={point}>{point}</li>)}
@@ -2092,8 +2126,8 @@ function CastIllustration({ stage }: { stage: number }) {
     "",
     "Illustration of a child wearing a blue cast on their bent arm",
     "Cartoon showing soft padding beneath a colorful hard cast",
-    "Kid-friendly illustration showing a child with an arm injury and a sling",
-    "Kid-friendly illustration of a cast wrap and a wrapped wrist",
+    "Kid-friendly illustration of a child with an arm injury, an X-ray, and a sling",
+    "Kid-friendly illustration of cast wrap material and a wrapped forearm",
     "Three-step cartoon showing padding, a cast, and a trained care team",
     "Cartoon reminders to keep a cast dry and tell a grown-up about warning signs",
   ];
@@ -2396,7 +2430,7 @@ function CastLesson({
       <header className="lesson-topbar">
         <button className="lesson-back" type="button" onClick={onBack}>← Back to lessons</button>
         <BoneLogo />
-        <span className="lesson-top-progress">LESSON 4 OF 4</span>
+        <span className="lesson-top-progress">LESSON 4 OF 5</span>
       </header>
       <div className="fracture-lesson-wrap" aria-live="polite">
         <div className="bone-lesson-heading">
@@ -2518,11 +2552,420 @@ function CastLesson({
   );
 }
 
+const xraySlides = [
+  {
+    eyebrow: "WHAT IS AN X-RAY?",
+    title: "An X-ray lets us peek at bones",
+    paragraphs: ["An X-ray is a picture that helps a doctor see inside your body without opening your skin. Bones show up clearly in the picture."],
+    points: ["A trained health professional takes and checks the X-ray.", "An X-ray is a picture—not a way to feel or move your bones."],
+    vocabulary: [{ word: "X-ray", pronunciation: "EKS-ray" }],
+    image: "normal",
+    question: "What can an X-ray help a doctor see?",
+    options: ["Bones inside the body.", "A person's thoughts.", "How fast someone can run."],
+    answer: 0,
+  },
+  {
+    eyebrow: "LOOKING AT BONES",
+    title: "Healthy bones look like connected shapes",
+    paragraphs: ["In this real hand X-ray, the finger and hand bones show up light. Follow one bone at a time and notice how the pieces connect."],
+    points: ["The small spaces at joints are normal.", "A dark space between bones does not always mean there is a break."],
+    vocabulary: [{ word: "Joint", pronunciation: "JOYNT" }, { word: "Fracture", pronunciation: "FRAK-cher" }],
+    image: "normal",
+    question: "What do the light shapes in this hand X-ray show?",
+    options: ["Bones.", "The person's muscles moving.", "A cast."],
+    answer: 0,
+  },
+  {
+    eyebrow: "FINDING A FRACTURE",
+    title: "A break can show as a line in a bone",
+    paragraphs: ["This real X-ray shows a child's forearm. Look near the middle of the two long bones: the breaks interrupt the smooth bone shape."],
+    points: ["A fracture is another word for a broken bone.", "Doctors may take more than one picture to understand an injury."],
+    vocabulary: [{ word: "Fracture", pronunciation: "FRAK-cher" }],
+    image: "forearm",
+    question: "What might a line or gap inside a bone mean?",
+    options: ["It could be a fracture that a doctor should check.", "It always means the bone is healthy.", "It means the bone has disappeared."],
+    answer: 0,
+  },
+  {
+    eyebrow: "CONNECT TO LESSON 3",
+    title: "Fractures can look different on X-rays",
+    paragraphs: ["This real wrist X-ray shows a small fracture line. Some breaks are easy to spot, while others are tricky—even for grown-ups."],
+    points: ["Oblique means a crack slants. Transverse means it goes across.", "Stable and displaced describe whether the broken ends stay lined up.", "Only a health professional can read an X-ray and tell what care is needed."],
+    vocabulary: [
+      { word: "Oblique", pronunciation: "oh-BLEEK" },
+      { word: "Transverse", pronunciation: "trans-VURSS" },
+      { word: "Stable", pronunciation: "STAY-bul" },
+      { word: "Displaced", pronunciation: "dis-PLAYST" },
+    ],
+    image: "wrist",
+    question: "Who should decide what an X-ray means?",
+    options: ["A trained health professional.", "A friend guessing from the picture.", "The person should diagnose themself."],
+    answer: 0,
+  },
+] as const;
+
+const xrayFinalQuestions = [
+  {
+    question: "What do bones usually look like in an X-ray?",
+    options: ["Light shapes inside the body.", "Bright red lines on the skin.", "Moving shadows."],
+    answer: 0,
+  },
+  {
+    question: "Look at this teaching X-ray. Does this example show a fracture?",
+    options: [
+      "Yes. This example shows fractures, and a health professional confirms what an X-ray means.",
+      "No. The bone shapes are smooth and unbroken.",
+      "I can diagnose the person from this picture.",
+    ],
+    answer: 0,
+    image: "forearm",
+  },
+  {
+    question: "In this normal-hand example, do you see a clear fracture line?",
+    options: [
+      "No clear fracture line is shown here; a health professional interprets real X-rays.",
+      "Yes. Every dark space between bones is a fracture.",
+      "I can tell for sure that the hand is injured.",
+    ],
+    answer: 0,
+    image: "normal",
+  },
+  {
+    question: "You notice a possible line in a bone on an X-ray. What should happen next?",
+    options: ["A health professional should check the picture.", "You should diagnose it yourself.", "The person should move the bone to test it."],
+    answer: 0,
+  },
+  {
+    question: "Which word from Lesson 3 means a crack that slants?",
+    options: ["Oblique.", "Stable.", "Displaced."],
+    answer: 0,
+  },
+  {
+    question: "What does “displaced” tell a health professional?",
+    options: ["The broken ends have moved out of their usual line.", "The crack slants across the bone.", "The bone is completely healed."],
+    answer: 0,
+  },
+] as const;
+
+function XrayLessonImage({ image }: { image: "normal" | "forearm" | "wrist" }) {
+  const imageInfo = {
+    normal: {
+      src: "/lesson5-normal-hand-xray.jpg",
+      alt: "Real X-ray of a hand with the finger bones visible",
+      source: "Mikael Häggström / Wikimedia Commons · CC0",
+      page: "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg",
+      license: "https://creativecommons.org/publicdomain/zero/1.0/",
+    },
+    forearm: {
+      src: "/lesson3-fracture-xray.jpg",
+      alt: "Real X-ray views of a child's forearm showing fractures in both long bones",
+      source: "Sara Nabih / Wikimedia Commons · CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Fracture_both_bones_of_the_left_arm.jpg",
+      license: "https://creativecommons.org/licenses/by-sa/4.0/",
+    },
+    wrist: {
+      src: "/lesson5-wrist-fracture-xray.jpg",
+      alt: "Real wrist X-ray with an arrow pointing to a small fracture line",
+      source: "Jarraya et al. / Wikimedia Commons · CC BY 3.0",
+      page: "https://commons.wikimedia.org/wiki/File:Scaphoid_fracture_-_barely_visible_on_initial_X-ray.jpg",
+      license: "https://creativecommons.org/licenses/by/3.0/",
+    },
+  }[image];
+
+  return (
+    <figure className="xray-lesson-panel">
+      <img src={imageInfo.src} alt={imageInfo.alt} />
+      <figcaption>
+        <a href={imageInfo.page} target="_blank" rel="noreferrer">{imageInfo.source}</a>
+        {" · "}
+        <a href={imageInfo.license} target="_blank" rel="noreferrer">License</a>
+      </figcaption>
+    </figure>
+  );
+}
+
+function XrayLesson({
+  onBack,
+  onComplete,
+  onQuizComplete,
+  xpAlreadyClaimed,
+  initialSlide,
+  onProgress,
+}: {
+  onBack: () => void;
+  onComplete: () => void;
+  onQuizComplete: (earnedXp: number) => void;
+  xpAlreadyClaimed: boolean;
+  initialSlide: number;
+  onProgress: (progress: LessonProgress) => void;
+}) {
+  const [phase, setPhase] = useState<"learn" | "quick-check" | "final-quiz" | "finished">("learn");
+  const [slide, setSlide] = useState(() => Math.min(Math.max(initialSlide, 0), xraySlides.length - 1));
+  const [furthestReachedSlide, setFurthestReachedSlide] = useState(() => Math.min(Math.max(initialSlide, 0), xraySlides.length - 1));
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [quickCheckSubmitted, setQuickCheckSubmitted] = useState(false);
+  const [completedQuickChecks, setCompletedQuickChecks] = useState<Set<number>>(() => new Set());
+  const [finalQuizIndex, setFinalQuizIndex] = useState(0);
+  const [finalQuizCorrectCount, setFinalQuizCorrectCount] = useState(0);
+  const [finalQuizXp, setFinalQuizXp] = useState(0);
+  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [answerChecked, setAnswerChecked] = useState(false);
+  const [answerRevealed, setAnswerRevealed] = useState(false);
+  const [finalQuizFeedback, setFinalQuizFeedback] = useState("");
+  const [xpWasAlreadyClaimed] = useState(xpAlreadyClaimed);
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
+  const currentSlide = xraySlides[slide];
+  const currentFinalQuestion = xrayFinalQuestions[finalQuizIndex];
+  const quickCheckAlreadyPassed = completedQuickChecks.has(slide) || slide < furthestReachedSlide;
+
+  useEffect(() => {
+    onProgressRef.current({ lessonIndex: 4, slideIndex: slide });
+  }, [slide]);
+
+  function goToSlide(nextSlide: number) {
+    onProgressRef.current({ lessonIndex: 4, slideIndex: nextSlide });
+    setSlide(nextSlide);
+    setFurthestReachedSlide((furthest) => Math.max(furthest, nextSlide));
+  }
+
+  function continueFromSlide() {
+    if (slide === xraySlides.length - 1) {
+      setFinalQuizIndex(0);
+      setFinalQuizCorrectCount(0);
+      setFinalQuizXp(0);
+      setWrongAttempts(0);
+      setAnswerChecked(false);
+      setAnswerRevealed(false);
+      setFinalQuizFeedback("");
+      setSelectedAnswer(null);
+      setPhase("final-quiz");
+      return;
+    }
+    goToSlide(slide + 1);
+    setSelectedAnswer(null);
+    setQuickCheckSubmitted(false);
+    setPhase("learn");
+  }
+
+  function advanceQuickCheck() {
+    if (!quickCheckSubmitted) {
+      setQuickCheckSubmitted(true);
+      return;
+    }
+    if (selectedAnswer !== currentSlide.answer) {
+      setSelectedAnswer(null);
+      setQuickCheckSubmitted(false);
+      return;
+    }
+    setCompletedQuickChecks((completed) => new Set(completed).add(slide));
+    continueFromSlide();
+  }
+
+  function finishFinalQuestion() {
+    if (finalQuizIndex === xrayFinalQuestions.length - 1) {
+      onQuizComplete(finalQuizXp);
+      setPhase("finished");
+      return;
+    }
+    setFinalQuizIndex((index) => index + 1);
+    setSelectedAnswer(null);
+    setWrongAttempts(0);
+    setAnswerChecked(false);
+    setAnswerRevealed(false);
+    setFinalQuizFeedback("");
+  }
+
+  function advanceFinalQuiz() {
+    if (answerRevealed || (answerChecked && selectedAnswer === currentFinalQuestion.answer)) {
+      finishFinalQuestion();
+      return;
+    }
+    if (answerChecked) {
+      setSelectedAnswer(null);
+      setAnswerChecked(false);
+      setFinalQuizFeedback("");
+      return;
+    }
+    if (selectedAnswer === null) return;
+
+    setAnswerChecked(true);
+    if (selectedAnswer === currentFinalQuestion.answer) {
+      const earned = xpWasAlreadyClaimed ? 0 : wrongAttempts === 0 ? 10 : wrongAttempts === 1 ? 5 : 1;
+      setFinalQuizXp((total) => total + earned);
+      if (wrongAttempts === 0) setFinalQuizCorrectCount((count) => count + 1);
+      setFinalQuizFeedback(xpWasAlreadyClaimed ? "That’s right! Nice remembering." : `That’s right! You earned ${earned} XP.`);
+      return;
+    }
+    if (wrongAttempts === 2) {
+      if (!xpWasAlreadyClaimed) setFinalQuizXp((total) => total + 1);
+      setAnswerRevealed(true);
+      setFinalQuizFeedback(
+        xpWasAlreadyClaimed
+          ? `The answer is: ${currentFinalQuestion.options[currentFinalQuestion.answer]}`
+          : `You earned 1 XP. The answer is: ${currentFinalQuestion.options[currentFinalQuestion.answer]}`,
+      );
+      return;
+    }
+    setWrongAttempts((attempts) => attempts + 1);
+    setFinalQuizFeedback(wrongAttempts === 0 ? "Not quite. Try once more." : "Not quite. One more try!");
+  }
+
+  if (phase === "finished") {
+    return (
+      <main className="bone-lesson-page">
+        <header className="lesson-topbar">
+          <button className="lesson-back" type="button" onClick={onBack}>← Back to lessons</button>
+          <BoneLogo />
+          <span className="lesson-top-progress">LESSON 5 COMPLETE</span>
+        </header>
+        <section className="lesson-finish-card">
+          <span className="finish-badge" aria-hidden="true">✓</span>
+          <span className="eyebrow">BONE-RILLIANT WORK!</span>
+          <h1>You’re an X-ray explorer!</h1>
+          <p>You learned how X-rays can show bones and how a health professional checks for fractures.</p>
+          <div className="lesson-results-stats">
+            <div><strong>{finalQuizCorrectCount}/{xrayFinalQuestions.length}</strong><span>correct on first try</span></div>
+            <div><strong>+<AnimatedNumber value={finalQuizXp} initialValue={0} /> XP</strong><span>{xpWasAlreadyClaimed ? "already collected" : "added to your account"}</span></div>
+          </div>
+          <p className="lesson-xp-note">{xpWasAlreadyClaimed ? "You’ve already collected XP for this quiz. Replay to practice!" : "A correct first try earns 10 XP, a correct second try earns 5 XP, and the third try earns 1 XP."}</p>
+          <div className="lesson-finish-actions">
+            <button className="primary-button" type="button" onClick={() => { onComplete(); }}>Back to my lessons</button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="bone-lesson-page">
+      <header className="lesson-topbar">
+        <button className="lesson-back" type="button" onClick={onBack}>← Back to lessons</button>
+        <BoneLogo />
+        <span className="lesson-top-progress">LESSON 5 OF 5</span>
+      </header>
+      <div className="fracture-lesson-wrap" aria-live="polite">
+        <div className="bone-lesson-heading">
+          {phase === "final-quiz" ? (
+            <div className="learning-progress">
+              <div className="bone-progress-label"><span>FINAL X-RAY QUIZ · {finalQuizCorrectCount} CORRECT · {xpWasAlreadyClaimed ? "XP ALREADY EARNED" : `${finalQuizXp} XP`}</span><strong>{finalQuizIndex + 1} of {xrayFinalQuestions.length}</strong></div>
+              <div className="bone-progress-track"><span style={{ width: `${((finalQuizIndex + 1) / xrayFinalQuestions.length) * 100}%` }} /></div>
+            </div>
+          ) : (
+            <div className="learning-progress">
+              <div className="bone-progress-label"><span>{phase === "learn" ? "X-RAYS & FRACTURES" : "QUICK CHECK"}</span><strong>{slide + 1} of {xraySlides.length}</strong></div>
+              <div className="bone-progress-track"><span style={{ width: `${((slide + 1) / xraySlides.length) * 100}%` }} /></div>
+            </div>
+          )}
+        </div>
+        {phase === "learn" ? (
+          <LessonSlideStack slideKey={slide}>
+            <section className="fracture-card">
+              <div className="fracture-illustration fracture-illustration-xray">
+                <XrayLessonImage image={currentSlide.image} />
+              </div>
+              <div className="fracture-slide-copy">
+                <span className="eyebrow">{currentSlide.eyebrow}</span>
+                <h1>{currentSlide.title}</h1>
+                <LessonPronunciations items={[...currentSlide.vocabulary]} />
+                {currentSlide.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                <ul className="fracture-points">
+                  {currentSlide.points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+                <div className="fracture-actions">
+                  <button className="back-button" type="button" disabled={slide === 0} onClick={() => goToSlide(slide - 1)}>← Back</button>
+                  <button className="primary-button" type="button" onClick={() => {
+                    if (quickCheckAlreadyPassed) {
+                      continueFromSlide();
+                      return;
+                    }
+                    setSelectedAnswer(null);
+                    setQuickCheckSubmitted(false);
+                    setPhase("quick-check");
+                  }}>
+                    {quickCheckAlreadyPassed ? slide === xraySlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </LessonSlideStack>
+        ) : phase === "quick-check" ? (
+          <LessonSlideStack slideKey={`${slide}-quick-check`}>
+            <section className="fracture-quiz-card">
+              <span className="eyebrow">QUICK CHECK · SLIDE {slide + 1}</span>
+              <h1>{currentSlide.question}</h1>
+              <BennyReaction
+                expression={!quickCheckSubmitted || selectedAnswer === null ? "neutral" : selectedAnswer === currentSlide.answer ? "happy" : "sad"}
+                message={!quickCheckSubmitted ? selectedAnswer === null ? "Pick an answer!" : "Tap Check answer when you’re ready!" : selectedAnswer === currentSlide.answer ? "That’s right! Nice remembering." : "Not quite. Try again!"}
+              />
+              <div className="fracture-quiz-options">
+                {currentSlide.options.map((option, index) => (
+                  <button
+                    type="button"
+                    className={`fracture-quiz-option ${selectedAnswer === index ? quickCheckSubmitted ? (index === currentSlide.answer ? "correct" : "incorrect") : "selected" : ""}`}
+                    key={option}
+                    onClick={() => setSelectedAnswer(index)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+              <div className="fracture-actions">
+                <button className="back-button" type="button" onClick={() => { setPhase("learn"); setSelectedAnswer(null); setQuickCheckSubmitted(false); }}>← Review slide</button>
+                <button className="primary-button" type="button" disabled={selectedAnswer === null} onClick={advanceQuickCheck}>
+                  {!quickCheckSubmitted ? "Check answer" : selectedAnswer !== currentSlide.answer ? "Try again" : slide === xraySlides.length - 1 ? "Start final quiz" : "Next slide"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+                </button>
+              </div>
+            </section>
+          </LessonSlideStack>
+        ) : (
+          <section className="fracture-quiz-card">
+            <span className="eyebrow">FINAL QUIZ · QUESTION {finalQuizIndex + 1}</span>
+            <h1>{currentFinalQuestion.question}</h1>
+            {"image" in currentFinalQuestion && currentFinalQuestion.image && (
+              <div className="xray-quiz-image">
+                <XrayLessonImage image={currentFinalQuestion.image} />
+              </div>
+            )}
+            <BennyReaction
+              expression={!finalQuizFeedback ? "neutral" : selectedAnswer === currentFinalQuestion.answer ? "happy" : "sad"}
+              message={finalQuizFeedback || "Choose your best answer!"}
+            />
+            <p className="review-xp-callout">
+              {xpWasAlreadyClaimed ? "You’ve already collected XP for this quiz. Replay to practice!" : "First try: 10 XP · Second try: 5 XP · Third try: 1 XP"}
+            </p>
+            <div className="fracture-quiz-options">
+              {currentFinalQuestion.options.map((option, index) => (
+                <button
+                  type="button"
+                  className={`fracture-quiz-option ${selectedAnswer === index && !answerChecked && !answerRevealed ? "selected" : ""} ${answerChecked && selectedAnswer === index ? (index === currentFinalQuestion.answer ? "correct" : "incorrect") : answerRevealed && index === currentFinalQuestion.answer ? "correct" : ""}`}
+                  key={option}
+                  disabled={answerChecked || answerRevealed}
+                  onClick={() => setSelectedAnswer(index)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            <div className="fracture-actions">
+              <button className="back-button" type="button" onClick={() => { setPhase("learn"); goToSlide(xraySlides.length - 1); setSelectedAnswer(null); }}>← Review lesson</button>
+              <button className="primary-button" type="button" disabled={selectedAnswer === null && !answerRevealed} onClick={advanceFinalQuiz}>
+                {answerRevealed ? "Continue" : !answerChecked ? "Check my answer" : selectedAnswer === currentFinalQuestion.answer ? finalQuizIndex === xrayFinalQuestions.length - 1 ? "Finish lesson" : "Next question" : wrongAttempts === 1 ? "Try again" : "Check my answer"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
+
 const lessons = [
   { number: "01", title: "Basic bone structure", note: "Meet 15 important bones", tone: "yellow", progress: 0 },
   { number: "02", title: "When bones break", note: "Breaks, fractures & warning signs", tone: "coral", progress: 0 },
   { number: "03", title: "How bones heal", note: "The body's repair process", tone: "blue", progress: 0 },
   { number: "04", title: "Casts & cast care", note: "Types, how casts work & staying safe", tone: "green", progress: 0 },
+  { number: "05", title: "Meet the X-ray", note: "See bones and fractures in real X-rays", tone: "purple", progress: 0 },
 ];
 
 type Bone = {
@@ -2975,7 +3418,7 @@ function BoneLesson({
       <header className="lesson-topbar">
         <button className="lesson-back" type="button" onClick={onBack}>← Back to lessons</button>
         <BoneLogo />
-        <span className="lesson-top-progress">LESSON 1 OF 4</span>
+        <span className="lesson-top-progress">LESSON 1 OF 5</span>
       </header>
       <div className={`bone-lesson-wrap ${phase === "learn" ? "learning-phase" : ""}`}>
         <div className="bone-lesson-heading">
@@ -4791,6 +5234,7 @@ function Home({
   lesson2FinalQuizScoringCompleted,
   lesson3QuizCompleted,
   lesson4QuizCompleted,
+  lesson5QuizCompleted,
   lessonProgress,
   onLessonComplete,
   onLessonProgress,
@@ -4798,6 +5242,7 @@ function Home({
   onLesson2QuizComplete,
   onLesson3QuizComplete,
   onLesson4QuizComplete,
+  onLesson5QuizComplete,
   onSpendXp,
   onCollectStar,
   onEarnQuizXp,
@@ -4817,6 +5262,7 @@ function Home({
   lesson2FinalQuizScoringCompleted: boolean;
   lesson3QuizCompleted: boolean;
   lesson4QuizCompleted: boolean;
+  lesson5QuizCompleted: boolean;
   lessonProgress?: LessonProgress;
   onLessonComplete: () => void;
   onLessonProgress: (progress: LessonProgress) => void;
@@ -4824,6 +5270,7 @@ function Home({
   onLesson2QuizComplete: (earnedXp: number) => void;
   onLesson3QuizComplete: (earnedXp: number) => void;
   onLesson4QuizComplete: (earnedXp: number) => void;
+  onLesson5QuizComplete: (earnedXp: number) => void;
   onSpendXp: (amount: number) => Promise<boolean>;
   onCollectStar: (count: number, xpPerStar: number) => void;
   onEarnQuizXp: (amount: number) => void;
@@ -4840,6 +5287,7 @@ function Home({
     ...(lesson2FinalQuizScoringCompleted ? [1] : []),
     ...(lesson3QuizCompleted ? [2] : []),
     ...(lesson4QuizCompleted ? [3] : []),
+    ...(lesson5QuizCompleted ? [4] : []),
   ]);
   const [activeLesson, setActiveLesson] = useState<number | null>(null);
   const [showGame, setShowGame] = useState(false);
@@ -4853,7 +5301,8 @@ function Home({
     lesson1QuizCompleted ||
     lesson2FinalQuizScoringCompleted ||
     lesson3QuizCompleted ||
-    lesson4QuizCompleted
+    lesson4QuizCompleted ||
+    lesson5QuizCompleted
   );
 
   useEffect(() => {
@@ -4905,8 +5354,8 @@ function Home({
         onComplete={() => {
           if (!completedLessons.includes(0)) {
             setCompletedLessons([...completedLessons, 0]);
-            onLessonComplete();
           }
+          onLessonComplete();
           setActiveLesson(null);
         }}
       />
@@ -4924,8 +5373,8 @@ function Home({
         onComplete={() => {
           if (!completedLessons.includes(1)) {
             setCompletedLessons([...completedLessons, 1]);
-            onLessonComplete();
           }
+          onLessonComplete();
           setActiveLesson(null);
         }}
       />
@@ -4943,8 +5392,8 @@ function Home({
         onComplete={() => {
           if (!completedLessons.includes(2)) {
             setCompletedLessons([...completedLessons, 2]);
-            onLessonComplete();
           }
+          onLessonComplete();
           setActiveLesson(null);
         }}
       />
@@ -4962,8 +5411,27 @@ function Home({
         onComplete={() => {
           if (!completedLessons.includes(3)) {
             setCompletedLessons([...completedLessons, 3]);
-            onLessonComplete();
           }
+          onLessonComplete();
+          setActiveLesson(null);
+        }}
+      />
+    );
+  }
+
+  if (activeLesson === 4) {
+    return (
+      <XrayLesson
+        onBack={() => setActiveLesson(null)}
+        xpAlreadyClaimed={lesson5QuizCompleted}
+        initialSlide={resumeProgress && lessonProgress?.lessonIndex === 4 ? lessonProgress.slideIndex : 0}
+        onProgress={onLessonProgress}
+        onQuizComplete={onLesson5QuizComplete}
+        onComplete={() => {
+          if (!completedLessons.includes(4)) {
+            setCompletedLessons([...completedLessons, 4]);
+          }
+          onLessonComplete();
           setActiveLesson(null);
         }}
       />
@@ -4974,7 +5442,8 @@ function Home({
     if (
       index <= 1 ||
       (index === 2 && lesson2FinalQuizScoringCompleted) ||
-      (index === 3 && lesson3QuizCompleted)
+      (index === 3 && lesson3QuizCompleted) ||
+      (index === 4 && lesson4QuizCompleted)
     ) {
       setResumeProgress(lessonProgress?.lessonIndex === index && !completedLessons.includes(index));
       setActiveLesson(index);
@@ -5055,14 +5524,15 @@ function Home({
           <div className="lessons-section">
             <div className="section-heading">
               <div><span className="eyebrow">YOUR ADVENTURE</span><h2>Bone lessons</h2></div>
-              <span className="lesson-count">{completedLessons.length} of 4 complete</span>
+              <span className="lesson-count">{completedLessons.length} of 5 complete</span>
             </div>
             <div className="lesson-list">
               {lessons.map((lesson, index) => {
                 const isOpen =
                   index <= 1 ||
                   (index === 2 && lesson2FinalQuizScoringCompleted) ||
-                  (index === 3 && lesson3QuizCompleted);
+                  (index === 3 && lesson3QuizCompleted) ||
+                  (index === 4 && lesson4QuizCompleted);
                 return (
                   <button
                     className={`lesson-card ${isOpen ? "lesson-open" : "lesson-locked"}`}
@@ -5220,8 +5690,8 @@ export default function App() {
           setAccount(signedIn);
           setProfile(normalizeProfile(signedIn.profile ?? { ...initialProfile, name: signedIn.firstName }));
           setStreakData({
-            count: signedIn.streak?.count ?? 1,
-            lastActiveDate: signedIn.streak?.lastActiveDate ?? new Date().toISOString().slice(0, 10),
+            count: signedIn.streak?.count ?? 0,
+            lastActiveDate: signedIn.streak?.lastActiveDate ?? "",
           });
           setApiError("");
           setScreen(isNew || !hasCompletedOnboarding(signedIn) ? "quiz" : "home");
@@ -5302,6 +5772,7 @@ export default function App() {
       lesson2FinalQuizScoringCompleted={account?.lesson2FinalQuizScoringCompleted ?? false}
       lesson3QuizCompleted={account?.lesson3QuizCompleted ?? false}
       lesson4QuizCompleted={account?.lesson4QuizCompleted ?? false}
+      lesson5QuizCompleted={account?.lesson5QuizCompleted ?? false}
       lessonProgress={getLessonProgress(account)}
       onLessonComplete={completeLesson}
       onLessonProgress={(progress) => {
@@ -5334,6 +5805,12 @@ export default function App() {
         if (!account || account.lesson4QuizCompleted) return;
         void serializeAccountMutation(() => claimLessonQuiz("lesson4", earnedXp)).then(({ user }) => applyApiUser(user)).catch((error: unknown) => {
           setApiError(error instanceof Error ? error.message : "Lesson 4 results couldn’t be saved.");
+        });
+      }}
+      onLesson5QuizComplete={(earnedXp) => {
+        if (!account || account.lesson5QuizCompleted) return;
+        void serializeAccountMutation(() => claimLessonQuiz("lesson5", earnedXp)).then(({ user }) => applyApiUser(user)).catch((error: unknown) => {
+          setApiError(error instanceof Error ? error.message : "Lesson 5 results couldn’t be saved.");
         });
       }}
       onSpendXp={async (amount) => {
