@@ -537,6 +537,7 @@ aside { display: grid; align-content: start; gap: 18px; }
 .lesson-results-stats > div { min-width: 150px; display: grid; gap: 5px; padding: 16px; border: 1px solid #d5e7f2; border-radius: 14px; background: #f5fbff; }
 .lesson-results-stats strong { color: #155878; font: 700 1.35rem "Fredoka", sans-serif; }
 .lesson-results-stats > div:last-child strong { color: #966514; }
+.lesson-results-stats > div:last-child strong span { color: inherit; font: inherit; }
 .lesson-results-stats span { color: #60798b; font-size: .72rem; font-weight: 700; }
 .lesson-xp-note { margin: 0 0 22px; color: #60798b; font-size: .82rem; }
 .bone-slide-card .bone-slide-actions { padding-top: 30px; }
@@ -580,8 +581,8 @@ aside { display: grid; align-content: start; gap: 18px; }
 .lesson-finish-card h1 { margin: 10px 0; font-size: 2.25rem; }
 .lesson-finish-card p { margin: 0 auto 25px; max-width: 390px; color: #536e82; line-height: 1.6; }
 .fracture-lesson-wrap { width: min(calc(100% - 32px), 1260px); margin: 32px auto; }
-.lesson-slide-stack { display: grid; perspective: 1200px; }
-.lesson-slide-stack-card { grid-area: 1 / 1; width: 100%; transform-origin: center bottom; will-change: transform, opacity; }
+.lesson-slide-stack { display: grid; overflow: hidden; }
+.lesson-slide-stack-card { grid-area: 1 / 1; width: 100%; will-change: transform, opacity; }
 .fracture-card { display: grid; min-height: 700px; grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr); overflow: hidden; border: 1px solid #d5e7f2; border-radius: 24px; background: white; box-shadow: 0 12px 32px #244a6310; }
 .fracture-illustration { display: grid; min-height: 700px; place-items: center; background-color: #f1f8ff; background-image: radial-gradient(#d6e8fa 1px, transparent 1px); background-size: 22px 22px; }
 .fracture-slide-art { display: block; width: min(88%, 500px); height: auto; filter: drop-shadow(0 12px 18px #244a6312); }
@@ -591,6 +592,13 @@ aside { display: grid; align-content: start; gap: 18px; }
 .fracture-real-art-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fracture-illustration-xray { padding: clamp(20px, 3vw, 40px); background: radial-gradient(ellipse at center, #d6f4fb 0%, #bfe8f4 52%, #a9d8ed 100%); }
 .fracture-xray-art { display: block; width: min(100%, 500px); height: auto; filter: drop-shadow(0 14px 18px #17476d24); }
+.cast-stage-art { width: min(100%, 520px); filter: drop-shadow(0 8px 12px #244a6310); }
+.cast-reference-photo { display: block; width: min(100%, 560px); max-height: 560px; object-fit: contain; border-radius: 20px; box-shadow: 0 12px 28px #244a6317; }
+.healing-stage-art-clot, .healing-stage-art-remodel { width: min(100%, 500px); }
+.healing-xray-panel { width: min(88%, 460px); margin: 0; padding: 10px; border: 1px solid #d5e7f2; border-radius: 18px; background: #f9fbfc; box-shadow: 0 12px 28px #244a6317; }
+.healing-xray-panel img { display: block; width: 100%; max-height: 490px; object-fit: contain; border-radius: 10px; background: #101416; }
+.healing-xray-panel figcaption { margin-top: 9px; color: #536e82; font-size: .68rem; line-height: 1.4; text-align: center; }
+.healing-xray-panel a { color: #18577d; text-decoration: underline; text-underline-offset: 2px; }
 .fracture-slide-copy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(40px, 5vw, 72px); }
 .fracture-slide-copy h1, .fracture-quiz-card h1 { margin: 14px 0 18px; color: #092d4c; font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1.08; letter-spacing: -.035em; }
 .fracture-slide-copy > p { margin: 0 0 17px; color: #456277; font-size: 1.08rem; line-height: 1.7; }

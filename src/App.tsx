@@ -310,59 +310,16 @@ function BennyReaction({ expression, message }: { expression: BennyExpression; m
 
 function LessonSlideStack({ slideKey, children }: { slideKey: string | number; children: ReactNode }) {
   const reduceMotion = useReducedMotion();
-  const keyText = String(slideKey);
-  const slideNumber = Number.parseInt(keyText, 10) || 0;
-  const animationIndex = (slideNumber * 2 + (keyText.includes("quick-check") ? 1 : 0)) % 7;
-  const irisOrigin = animationIndex === 4 ? "22% 30%" : "50% 50%";
-  let initial: { opacity: number; x: number; y: number; scale: number; rotateX: number; rotateY: number; clipPath: string } = {
-    opacity: 0, x: 0, y: 28, scale: 0.97, rotateX: 3, rotateY: 0, clipPath: "inset(0 0 0 0 round 24px)",
-  };
-  let exit: { opacity: number; x: number; y: number; scale: number; rotateX: number; rotateY: number; clipPath: string } = {
-    opacity: 0, x: 0, y: -18, scale: 0.98, rotateX: -2, rotateY: 0, clipPath: "inset(0 0 0 0 round 24px)",
-  };
-  let transition: { duration: number; ease: "easeOut" | "linear" | [number, number, number, number] } = {
-    duration: 0.42, ease: [0.22, 1, 0.36, 1],
-  };
-
-  if (animationIndex === 1) {
-    initial = { opacity: 0, x: 0, y: 0, scale: 0.97, rotateX: 0, rotateY: 0, clipPath: "inset(0 0 0 0 round 24px)" };
-    exit = { opacity: 0, x: 0, y: 0, scale: 1.02, rotateX: 0, rotateY: 0, clipPath: "inset(0 0 0 0 round 24px)" };
-  } else if (animationIndex === 2 || animationIndex === 4) {
-    const origin = animationIndex === 2 ? "50% 50%" : "22% 30%";
-    initial = { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clipPath: `circle(0% at ${origin})` };
-    exit = { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clipPath: `circle(0% at ${origin})` };
-  } else if (animationIndex === 3) {
-    initial = { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clipPath: "inset(0 50% 0 50% round 24px)" };
-    exit = { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clipPath: "inset(0 50% 0 50% round 24px)" };
-  } else if (animationIndex === 5) {
-    initial = { opacity: 0, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clipPath: "inset(0 100% 0 0 round 24px)" };
-    exit = { opacity: 0, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clipPath: "inset(0 0 0 100% round 24px)" };
-    transition = { duration: 0.48, ease: "linear" };
-  } else if (animationIndex === 6) {
-    initial = { opacity: 0, y: 0, x: 42, scale: 0.92, rotateX: 0, rotateY: -8, clipPath: "inset(0 0 0 0 round 24px)" };
-    exit = { opacity: 0, y: 0, x: -34, scale: 0.96, rotateX: 0, rotateY: 7, clipPath: "inset(0 0 0 0 round 24px)" };
-  }
-
   return (
     <div className="lesson-slide-stack">
-      <AnimatePresence initial={false} mode="sync">
+      <AnimatePresence initial={false} mode="wait">
         <motion.div
           key={slideKey}
           className="lesson-slide-stack-card"
-          initial={reduceMotion ? { opacity: 0 } : initial}
-          animate={{
-            opacity: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-            rotateX: 0,
-            rotateY: 0,
-            clipPath: animationIndex === 2 || animationIndex === 4
-              ? `circle(150% at ${irisOrigin})`
-              : "inset(0 0 0 0 round 24px)",
-          }}
-          exit={reduceMotion ? { opacity: 0 } : exit}
-          transition={reduceMotion ? { duration: 0.12 } : transition}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
+          transition={{ duration: reduceMotion ? 0.12 : 0.24, ease: "easeOut" }}
         >
           {children}
         </motion.div>
@@ -1216,6 +1173,7 @@ function FractureLesson({
 }) {
   const [phase, setPhase] = useState<"learn" | "quick-check" | "final-quiz" | "finished">("learn");
   const [slide, setSlide] = useState(() => Math.min(Math.max(initialSlide, 0), fractureSlides.length - 1));
+  const [furthestReachedSlide, setFurthestReachedSlide] = useState(() => Math.min(Math.max(initialSlide, 0), fractureSlides.length - 1));
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [quickCheckSubmitted, setQuickCheckSubmitted] = useState(false);
   const [completedQuickChecks, setCompletedQuickChecks] = useState<Set<number>>(() => new Set());
@@ -1232,6 +1190,7 @@ function FractureLesson({
   onProgressRef.current = onProgress;
   const currentSlide = fractureSlides[slide];
   const currentFinalQuestion = fractureFinalQuestions[finalQuizIndex];
+  const quickCheckAlreadyPassed = completedQuickChecks.has(slide) || slide < furthestReachedSlide;
 
   useEffect(() => {
     onProgressRef.current({ lessonIndex: 1, slideIndex: slide });
@@ -1240,6 +1199,7 @@ function FractureLesson({
   function goToSlide(nextSlide: number) {
     onProgressRef.current({ lessonIndex: 1, slideIndex: nextSlide });
     setSlide(nextSlide);
+    setFurthestReachedSlide((furthest) => Math.max(furthest, nextSlide));
   }
 
   function answerQuickCheck(index: number) {
@@ -1431,7 +1391,7 @@ function FractureLesson({
                   className="primary-button"
                   type="button"
                   onClick={() => {
-                    if (completedQuickChecks.has(slide)) {
+                    if (quickCheckAlreadyPassed) {
                       continueFromSlide();
                       return;
                     }
@@ -1440,7 +1400,7 @@ function FractureLesson({
                     setPhase("quick-check");
                   }}
                 >
-                  {completedQuickChecks.has(slide) ? slide === fractureSlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+                  {quickCheckAlreadyPassed ? slide === fractureSlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
                 </button>
               </div>
             </div>
@@ -1576,43 +1536,140 @@ const healingFinalQuestions = [
 ];
 
 function HealingStageIllustration({ stage }: { stage: number }) {
+  if (stage === 1) {
+    return (
+      <figure className="healing-xray-panel">
+        <img
+          src="/lesson3-fracture-xray.jpg"
+          alt="Two X-ray views of forearm bones with fractures in both bones"
+        />
+        <figcaption>
+          X-ray: <a href="https://commons.wikimedia.org/wiki/File:Fracture_both_bones_of_the_left_arm.jpg" target="_blank" rel="noreferrer">Sara Nabih / Wikimedia Commons</a>
+          {" · "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+        </figcaption>
+      </figure>
+    );
+  }
+
+  if (stage === 2) {
+    return (
+      <svg className="fracture-slide-art healing-stage-art healing-stage-art-clot" viewBox="0 0 460 360" role="img" aria-label="Three steps after a fracture: tiny blood vessels break, a blood clot forms around the break, and immune cells arrive to clean up damaged tissue">
+        <defs>
+          <linearGradient id="clot-bone" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#fff0d3" /><stop offset="1" stopColor="#d9b786" /></linearGradient>
+        </defs>
+        <rect x="22" y="20" width="416" height="320" rx="24" fill="#f8fbff" />
+        <text x="230" y="51" textAnchor="middle" fill="#315773" fontSize="15" fontWeight="800" letterSpacing="1">WHAT HAPPENS FIRST?</text>
+
+        <rect x="42" y="68" width="376" height="72" rx="16" fill="#fff" stroke="#dce8f0" strokeWidth="2" />
+        <circle cx="72" cy="104" r="17" fill="#e8f3fa" />
+        <text x="72" y="110" textAnchor="middle" fill="#315773" fontSize="16" fontWeight="800">1</text>
+        <path d="M112 92h49l9 8-8 7 8 7-9 8h-49a7 7 0 0 1-7-7V99a7 7 0 0 1 7-7Zm79 0h-34l-7 8 7 7-7 7 7 8h34a7 7 0 0 0 7-7V99a7 7 0 0 0-7-7Z" fill="url(#clot-bone)" stroke="#96764d" strokeWidth="2" strokeLinejoin="round" />
+        <path d="m174 91-5 9 7 5-8 8" fill="none" stroke="#b94b52" strokeWidth="3" strokeLinecap="round" />
+        <text x="230" y="100" fill="#315773" fontSize="13" fontWeight="800">Tiny blood vessels break</text>
+        <text x="230" y="120" fill="#60798b" fontSize="11">near the injured bone.</text>
+
+        <path d="M230 143v12m-5-5 5 5 5-5" fill="none" stroke="#8ba7b6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="42" y="160" width="376" height="72" rx="16" fill="#fff4f2" stroke="#efd5d1" strokeWidth="2" />
+        <circle cx="72" cy="196" r="17" fill="#fde3df" />
+        <text x="72" y="202" textAnchor="middle" fill="#9a4c4d" fontSize="16" fontWeight="800">2</text>
+        <path d="M113 185h50l8 7-7 5 7 6-8 7h-50a6 6 0 0 1-6-6v-13a6 6 0 0 1 6-6Zm78 0h-36l-7 7 7 5-7 6 7 7h36a6 6 0 0 0 6-6v-13a6 6 0 0 0-6-6Z" fill="url(#clot-bone)" stroke="#96764d" strokeWidth="2" strokeLinejoin="round" />
+        <ellipse cx="176" cy="196" rx="10" ry="20" fill="#c85a60" />
+        <text x="230" y="192" fill="#70414a" fontSize="13" fontWeight="800">Blood forms a clot</text>
+        <text x="230" y="212" fill="#806b70" fontSize="11">and the area swells.</text>
+
+        <path d="M230 235v12m-5-5 5 5 5-5" fill="none" stroke="#8ba7b6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="42" y="252" width="376" height="72" rx="16" fill="#eff8f3" stroke="#d0e7dc" strokeWidth="2" />
+        <circle cx="72" cy="288" r="17" fill="#dff1e8" />
+        <text x="72" y="294" textAnchor="middle" fill="#35695e" fontSize="16" fontWeight="800">3</text>
+        <path d="M113 277h50l8 7-7 5 7 6-8 7h-50a6 6 0 0 1-6-6v-13a6 6 0 0 1 6-6Zm78 0h-36l-7 7 7 5-7 6 7 7h36a6 6 0 0 0 6-6v-13a6 6 0 0 0-6-6Z" fill="url(#clot-bone)" stroke="#96764d" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="176" cy="289" r="11" fill="#87c2aa" stroke="#438875" strokeWidth="2" />
+        <circle cx="176" cy="289" r="4" fill="#438875" />
+        <path d="M195 289h11m-5-5 5 5-5 5" fill="none" stroke="#438875" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="230" y="284" fill="#35695e" fontSize="13" fontWeight="800">Immune cells arrive</text>
+        <text x="230" y="304" fill="#60798b" fontSize="11">to help clean up the area.</text>
+      </svg>
+    );
+  }
+
+  if (stage === 4) {
+    return (
+      <svg className="fracture-slide-art healing-stage-art healing-stage-art-remodel" viewBox="0 0 500 360" role="img" aria-label="The soft callus bridge is gradually replaced by stronger hard bone">
+        <defs>
+          <linearGradient id="remodel-bone" x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="#fff0d3" />
+            <stop offset=".5" stopColor="#d9b786" />
+            <stop offset="1" stopColor="#f4dfbb" />
+          </linearGradient>
+          <linearGradient id="remodel-soft-callus" x1="0" x2="1" y1="0" y2="1">
+            <stop stopColor="#f0c2ae" />
+            <stop offset="1" stopColor="#d98f83" />
+          </linearGradient>
+          <linearGradient id="remodel-hard-callus" x1="0" x2="1" y1="0" y2="1">
+            <stop stopColor="#e9d2a6" />
+            <stop offset="1" stopColor="#bb925b" />
+          </linearGradient>
+        </defs>
+        <rect x="18" y="24" width="464" height="312" rx="26" fill="#f8fbff" />
+        <text x="250" y="57" textAnchor="middle" fill="#315773" fontSize="16" fontWeight="800" letterSpacing="1">HEALING HAPPENS OVER TIME</text>
+
+        <rect x="38" y="80" width="194" height="218" rx="18" fill="#fff" stroke="#d8e6ef" strokeWidth="2" />
+        <rect x="268" y="80" width="194" height="218" rx="18" fill="#fff" stroke="#d8e6ef" strokeWidth="2" />
+        <text x="135" y="112" textAnchor="middle" fill="#94615a" fontSize="14" fontWeight="800">SOFT CALLUS</text>
+        <text x="365" y="112" textAnchor="middle" fill="#7c633e" fontSize="14" fontWeight="800">HARD NEW BONE</text>
+
+        <path d="M58 162h55l13 11-11 11 11 11-13 11H58a10 10 0 0 1-10-10v-24a10 10 0 0 1 10-10Z" fill="url(#remodel-bone)" stroke="#96764d" strokeWidth="2.5" />
+        <path d="M212 162h-55l-13 11 11 11-11 11 13 11h55a10 10 0 0 0 10-10v-24a10 10 0 0 0-10-10Z" fill="url(#remodel-bone)" stroke="#96764d" strokeWidth="2.5" />
+        <path d="M123 149c13-12 30-12 43 0 13 12 13 48 0 61-13 12-30 12-43 0-13-13-13-49 0-61Z" fill="url(#remodel-soft-callus)" stroke="#aa7065" strokeWidth="2.5" />
+        <path d="M129 160q10-8 19 0m4 0q8-8 16 0m-39 40q9 8 19 0m4 0q8 8 16 0" fill="none" stroke="#f7dfd1" strokeWidth="3" strokeLinecap="round" />
+        <text x="135" y="240" textAnchor="middle" fill="#785e5a" fontSize="11" fontWeight="700">Flexible bridge first</text>
+
+        <path d="M288 162h55l13 11-11 11 11 11-13 11h-55a10 10 0 0 1-10-10v-24a10 10 0 0 1 10-10Z" fill="url(#remodel-bone)" stroke="#96764d" strokeWidth="2.5" />
+        <path d="M442 162h-55l-13 11 11 11-11 11 13 11h55a10 10 0 0 0 10-10v-24a10 10 0 0 0-10-10Z" fill="url(#remodel-bone)" stroke="#96764d" strokeWidth="2.5" />
+        <path d="M353 148c12-12 30-12 42 0 12 13 12 49 0 62-12 12-30 12-42 0-12-13-12-49 0-62Z" fill="url(#remodel-hard-callus)" stroke="#927344" strokeWidth="2.5" />
+        <path d="M360 159l12 11 9-11m-21 26 12-9 10 10m-21 15 11-9 10 8" fill="none" stroke="#f8ebce" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="365" y="240" textAnchor="middle" fill="#6e603f" fontSize="11" fontWeight="700">Stronger bone bridge</text>
+
+        <path d="M229 180h39m-11-9 11 9-11 9" fill="none" stroke="#4b9b8b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="250" y="275" textAnchor="middle" fill="#536e82" fontSize="11" fontWeight="700">The soft callus is gradually replaced</text>
+      </svg>
+    );
+  }
+
   return (
     <svg className="fracture-slide-art healing-stage-art" viewBox="0 0 420 300" aria-hidden="true">
-      <circle cx="210" cy="145" r="118" fill="#e2f2fb" />
-      <path d="M56 133h134M230 133h134" fill="none" stroke="#f8f0d7" strokeWidth="38" strokeLinecap="round" />
-      <path d="M56 133h134M230 133h134" fill="none" stroke="#34566d" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="56" cy="133" r="23" fill="#f8f0d7" stroke="#34566d" strokeWidth="3" />
-      <circle cx="190" cy="133" r="18" fill="#f8f0d7" stroke="#34566d" strokeWidth="3" />
-      <circle cx="230" cy="133" r="18" fill="#f8f0d7" stroke="#34566d" strokeWidth="3" />
-      <circle cx="364" cy="133" r="23" fill="#f8f0d7" stroke="#34566d" strokeWidth="3" />
-      {stage === 1 && (
-        <g fill="none" stroke="#f08272" strokeWidth="5" strokeLinecap="round">
-          <path d="M205 78V59m-20 27-12-13m51 13 12-13M205 190v-18m-20 8-12 13m51-13 12 13" />
-          <path d="M191 108l8 9-7 9 10 8" stroke="#e96b61" strokeWidth="6" />
-        </g>
-      )}
-      {stage === 2 && (
-        <g>
-          <ellipse cx="210" cy="133" rx="27" ry="37" fill="#e97d70" opacity=".8" />
-          <circle cx="168" cy="86" r="8" fill="#64c8a9" />
-          <circle cx="252" cy="91" r="7" fill="#f1c454" />
-          <circle cx="162" cy="178" r="7" fill="#f1c454" />
-          <circle cx="257" cy="176" r="8" fill="#64c8a9" />
-          <path d="M177 98l15 18m35 3 15-17m-53 68 13-21m31 1 14 19" fill="none" stroke="#4aa88c" strokeWidth="3" strokeDasharray="4 5" />
-        </g>
-      )}
+      <defs>
+        <linearGradient id="healing-bone-cortex" x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="#f9e9c9" />
+          <stop offset=".48" stopColor="#dec092" />
+          <stop offset="1" stopColor="#f4dfbb" />
+        </linearGradient>
+        <linearGradient id="healing-marrow" x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="#df9a83" />
+          <stop offset="1" stopColor="#f2c5a5" />
+        </linearGradient>
+        <radialGradient id="healing-tissue">
+          <stop stopColor="#f9e9e7" />
+          <stop offset="1" stopColor="#ead6d4" />
+        </radialGradient>
+      </defs>
+      <circle cx="210" cy="145" r="126" fill="url(#healing-tissue)" />
+      <path d="M38 104H184l23 18-19 13 20 16-22 25H38a12 12 0 0 1-12-12v-48a12 12 0 0 1 12-12Z" fill="url(#healing-bone-cortex)" stroke="#936d47" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M382 104H236l-23 18 19 13-20 16 22 25h148a12 12 0 0 0 12-12v-48a12 12 0 0 0-12-12Z" fill="url(#healing-bone-cortex)" stroke="#936d47" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M45 119h137l13 16-12 9 13 11-13 8H45a5 5 0 0 1-5-5v-34a5 5 0 0 1 5-5Z" fill="url(#healing-marrow)" opacity=".8" />
+      <path d="M375 119H238l-13 16 12 9-13 11 13 8h138a5 5 0 0 0 5-5v-34a5 5 0 0 0-5-5Z" fill="url(#healing-marrow)" opacity=".8" />
+      <path d="M51 108h128m62 0h128M51 166h128m62 0h128" stroke="#fff4dd" strokeWidth="2" opacity=".8" />
       {stage === 3 && (
-        <path d="M191 108q19-16 38 0v50q-19 16-38 0Z" fill="#f2bc8e" stroke="#d99165" strokeWidth="3" />
-      )}
-      {stage === 4 && (
-        <path d="M190 105q20-18 40 0v56q-20 18-40 0Z" fill="#8bcfae" stroke="#38977e" strokeWidth="3" />
+        <g>
+          <path d="M177 93c11-15 25-18 34-7 9-11 24-8 32 7 11 22 9 94-2 113-8 14-21 13-30 4-10 10-24 8-32-5-12-20-13-91-2-112Z" fill="#e7ad9c" stroke="#a96964" strokeWidth="3" />
+          <path d="M190 111c12 7 25 7 40 0m-42 17c13 7 27 7 44 0m-46 17c14 7 29 7 48 0m-46 17c13 7 27 7 44 0m-41 17c12 7 24 7 37 0" fill="none" stroke="#f6d2c3" strokeWidth="4" strokeLinecap="round" />
+          <path d="M200 119v4m24-4v4m-34 34v4m44-4v4m-33 32v4" fill="none" stroke="#bf7c74" strokeWidth="2" strokeLinecap="round" opacity=".65" />
+        </g>
       )}
       <text x="210" y="254" textAnchor="middle" fill="#42637a" fontSize="14" fontWeight="800" letterSpacing="1.2">
-        {["", "PAIN & SWELLING", "CLOT & IMMUNE CELLS", "SOFT CARTILAGE", "HARD NEW BONE"][stage]}
+        {["", "", "", "SOFT CARTILAGE"][stage]}
       </text>
-      <text x="210" y="276" textAnchor="middle" fill="#7790a0" fontSize="10" fontWeight="700">
-        A simplified picture of the healing process
-      </text>
+      <text x="210" y="276" textAnchor="middle" fill="#7790a0" fontSize="10" fontWeight="700">Simplified view of bone healing</text>
     </svg>
   );
 }
@@ -1634,6 +1691,7 @@ function HealingLesson({
 }) {
   const [phase, setPhase] = useState<"learn" | "quick-check" | "final-quiz" | "finished">("learn");
   const [slide, setSlide] = useState(() => Math.min(Math.max(initialSlide, 0), healingSlides.length - 1));
+  const [furthestReachedSlide, setFurthestReachedSlide] = useState(() => Math.min(Math.max(initialSlide, 0), healingSlides.length - 1));
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [quickCheckSubmitted, setQuickCheckSubmitted] = useState(false);
   const [completedQuickChecks, setCompletedQuickChecks] = useState<Set<number>>(() => new Set());
@@ -1649,6 +1707,7 @@ function HealingLesson({
   onProgressRef.current = onProgress;
   const currentSlide = healingSlides[slide];
   const currentFinalQuestion = healingFinalQuestions[finalQuizIndex];
+  const quickCheckAlreadyPassed = completedQuickChecks.has(slide) || slide < furthestReachedSlide;
 
   useEffect(() => {
     onProgressRef.current({ lessonIndex: 2, slideIndex: slide });
@@ -1657,6 +1716,7 @@ function HealingLesson({
   function goToSlide(nextSlide: number) {
     onProgressRef.current({ lessonIndex: 2, slideIndex: nextSlide });
     setSlide(nextSlide);
+    setFurthestReachedSlide((furthest) => Math.max(furthest, nextSlide));
   }
 
   function continueFromSlide() {
@@ -1820,7 +1880,7 @@ function HealingLesson({
               <div className="fracture-actions">
                 <button className="back-button" type="button" disabled={slide === 0} onClick={() => goToSlide(slide - 1)}>← Back</button>
                 <button className="primary-button" type="button" onClick={() => {
-                  if (completedQuickChecks.has(slide)) {
+                  if (quickCheckAlreadyPassed) {
                     continueFromSlide();
                     return;
                   }
@@ -1828,7 +1888,7 @@ function HealingLesson({
                   setQuickCheckSubmitted(false);
                   setPhase("quick-check");
                 }}>
-                  {completedQuickChecks.has(slide) ? slide === healingSlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+                  {quickCheckAlreadyPassed ? slide === healingSlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
                 </button>
               </div>
             </div>
@@ -2028,27 +2088,148 @@ const castFinalQuestions = [
 ];
 
 function CastIllustration({ stage }: { stage: number }) {
-  const castTop = stage > 3 ? 83 : 102;
-  const castBottom = stage > 3 ? 244 : 220;
+  const labels = [
+    "",
+    "Illustration of a child wearing a blue cast on their bent arm",
+    "Cartoon showing soft padding beneath a colorful hard cast",
+    "Kid-friendly illustration showing a child with an arm injury and a sling",
+    "Kid-friendly illustration of a cast wrap and a wrapped wrist",
+    "Three-step cartoon showing padding, a cast, and a trained care team",
+    "Cartoon reminders to keep a cast dry and tell a grown-up about warning signs",
+  ];
+
+  if (stage === 1) {
+    return (
+      <img
+        className="cast-reference-photo"
+        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8cmiK-pGGzAE_QkCiZXAIyyrvMfGxGh7t6eZ0eE8kpw&s=10"
+        alt={labels[stage]}
+      />
+    );
+  }
+
+  if (stage === 3 || stage === 4) {
+    const imageSrc = stage === 3
+      ? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVlGYom4V4TM2lQP4OAg9iDjLlb2bZOc9W4WIQiWCFaw&s=10"
+      : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPuKDU9uX-idDErQ2jRDwKKMcQGN_bsWx0z477SR8_hA&s=10";
+
+    return <img className="cast-reference-photo" src={imageSrc} alt={labels[stage]} />;
+  }
+
   return (
-    <svg className="fracture-slide-art healing-stage-art" viewBox="0 0 420 300" aria-hidden="true">
-      <circle cx="210" cy="145" r="118" fill="#e2f2fb" />
-      <path d="M197 45q-20 1-19 22l13 35-5 119q24 24 48 0l-5-119 13-35q1-21-19-22Z" fill="#f3d9ac" stroke="#34566d" strokeWidth="4" strokeLinejoin="round" />
-      <path d={`M177 ${castTop}q33-14 66 0v${castBottom - castTop}q-33 15-66 0Z`} fill={stage === 2 ? "#b9d1c5" : stage === 3 ? "#91c5b5" : "#f7f5eb"} stroke="#56758a" strokeWidth="4" />
-      {Array.from({ length: 5 }, (_, index) => (
-        <path
-          key={index}
-          d={`M179 ${castTop + 17 + index * 27}q31-13 62 0`}
-          fill="none"
-          stroke={stage === 2 ? "#718f83" : "#c2cfcc"}
-          strokeWidth="3"
-        />
-      ))}
-      <path d="M187 64q23-13 46 0" fill="none" stroke="#34566d" strokeWidth="4" strokeLinecap="round" />
-      <path d="M187 254q23 13 46 0" fill="none" stroke="#34566d" strokeWidth="4" strokeLinecap="round" />
-      <text x="210" y="278" textAnchor="middle" fill="#42637a" fontSize="12" fontWeight="800" letterSpacing="1.1">
-        {["", "CAST SUPPORT", "HARD CAST", "SOFT CAST", "PADDING", "CARE TEAM", "SAFE CAST CARE"][stage]}
-      </text>
+    <svg
+      className={`fracture-slide-art cast-stage-art cast-stage-art-${stage}`}
+      viewBox="0 0 420 300"
+      role="img"
+      aria-label={labels[stage]}
+    >
+      <rect x="12" y="12" width="396" height="276" rx="28" fill="#fff9e9" />
+      <circle cx="350" cy="67" r="24" fill="#ffe5a7" />
+      <path d="M345 67h10m-5-5v10" stroke="#d49636" strokeWidth="3" strokeLinecap="round" />
+
+      {stage === 2 && (
+        <g stroke="#315773" strokeWidth="3" strokeLinejoin="round">
+          <text x="210" y="48" textAnchor="middle" fill="#315773" stroke="none" fontSize="17" fontWeight="800">CAST LAYERS</text>
+          <rect x="75" y="76" width="270" height="45" rx="22" fill="#f2c9a7" />
+          <text x="210" y="105" textAnchor="middle" fill="#704f41" stroke="none" fontSize="15" fontWeight="800">1. SKIN</text>
+          <path d="M100 136h220a22 22 0 0 1 0 44H100a22 22 0 0 1 0-44Z" fill="#fff" />
+          <path d="M110 148h200m-200 10h200m-200 10h200" stroke="#dce8ee" strokeWidth="3" strokeLinecap="round" />
+          <text x="210" y="207" textAnchor="middle" fill="#527284" stroke="none" fontSize="15" fontWeight="800">2. SOFT PADDING</text>
+          <path d="M100 225h220a20 20 0 0 1 0 40H100a20 20 0 0 1 0-40Z" fill="#70c4b1" />
+          <path d="M125 238h170m-170 12h170" stroke="#c6f0dc" strokeWidth="5" strokeLinecap="round" />
+          <text x="210" y="286" textAnchor="middle" fill="#315773" stroke="none" fontSize="14" fontWeight="800">3. FIRM OUTER CAST</text>
+          <path d="M358 94h17v146h-17" fill="none" stroke="#f3b84b" strokeWidth="4" strokeLinecap="round" />
+          <path d="m369 232 6 8-6 8" fill="none" stroke="#f3b84b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+
+      {stage === 3 && (
+        <g stroke="#286f93" strokeWidth="3" strokeLinejoin="round">
+          <circle cx="210" cy="155" r="116" fill="#dff3fa" stroke="none" />
+          <circle cx="210" cy="155" r="94" fill="#f8fdff" stroke="none" />
+          <text x="210" y="54" textAnchor="middle" fill="#16476d" stroke="none" fontSize="17" fontWeight="800">FLEXIBLE BRACE</text>
+          <path d="M61 132q20-22 52-19l229 20q31 3 35 23 3 18-25 23l-225-9q-39-2-61-18-12-9-5-20Z" fill="#f1c8a9" stroke="#bd8367" strokeWidth="2" />
+          <path d="M105 138q20-8 41-6l159 13q16 2 18 11-1 9-19 9l-154-9q-28-2-47-10-6-3 2-8Z" fill="#fff1d2" stroke="#d8b785" strokeWidth="2" />
+          <path d="M117 144q14-5 26-4l155 12m-178-1q12-4 24-3l150 12" fill="none" stroke="#d2a967" strokeWidth="3" strokeLinecap="round" />
+          <path d="M151 111q4-13 18-12l99 8q16 1 17 15l-4 41q-2 13-16 12l-99-9q-14-1-14-15Z" fill="#53aebd" fillOpacity=".87" />
+          <path d="M159 116l112 9m-113 10 110 9m-109 10 108 9" fill="none" stroke="#d8f6f2" strokeWidth="5" strokeLinecap="round" />
+          <path d="M174 109v54m72-49v55" fill="none" stroke="#16476d" strokeWidth="4" />
+          <path d="M176 136h69" fill="none" stroke="#fff1d2" strokeWidth="2" strokeDasharray="4 5" />
+          <path d="M116 198q31 18 62 4m122-6q21-15 32-35" fill="none" stroke="#edaa46" strokeWidth="4" strokeLinecap="round" />
+          <path d="m166 195 12 7-13 3m156-48 12-5-2 13" fill="#edaa46" stroke="none" />
+          <rect x="55" y="223" width="310" height="34" rx="17" fill="#fff4dd" stroke="#e5b753" strokeWidth="2" />
+          <text x="210" y="245" textAnchor="middle" fill="#315773" stroke="none" fontSize="13" fontWeight="800">BENDS A LITTLE · ASK BEFORE REMOVING</text>
+        </g>
+      )}
+
+      {stage === 4 && (
+        <g stroke="#286f93" strokeWidth="3" strokeLinejoin="round">
+          <circle cx="210" cy="155" r="116" fill="#dff3fa" stroke="none" />
+          <circle cx="210" cy="155" r="94" fill="#f8fdff" stroke="none" />
+          <text x="210" y="54" textAnchor="middle" fill="#16476d" stroke="none" fontSize="17" fontWeight="800">HARD CAST</text>
+          <path d="M52 139q20-22 54-19l257 20q28 3 31 21 3 17-25 22l-260-9q-39-2-62-18-11-8 5-17Z" fill="#f1c8a9" stroke="#bd8367" strokeWidth="2" />
+          <path d="M93 144q16-10 32-7l198 16q22 1 24 13-1 12-23 12l-197-12q-23-1-36-9-7-5 2-13Z" fill="#fff1d2" stroke="#d8b785" strokeWidth="2" />
+          <path d="M131 115q2-13 17-12l142 12q15 1 16 15l-4 33q-1 13-16 12l-141-11q-15-1-15-15Z" fill="#317b9c" />
+          <path d="M139 119l159 13m-161-3 159 13m-160-2 157 13" fill="none" stroke="#7bc9cf" strokeWidth="5" strokeLinecap="round" />
+          <path d="M158 135q11-5 20-4l92 8m-113 7q9-5 18-4l91 7" fill="none" stroke="#fff1d2" strokeWidth="8" strokeLinecap="round" />
+          <path d="m224 133 9 6-7 7 11 7" fill="none" stroke="#e88762" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M113 199h195" fill="none" stroke="#edaa46" strokeWidth="4" strokeLinecap="round" />
+          <path d="m112 199 12-8m-12 8 12 8m183-8-12-8m12 8-12 8" fill="none" stroke="#edaa46" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="60" y="223" width="300" height="34" rx="17" fill="#e9f8f2" stroke="#69b99f" strokeWidth="2" />
+          <text x="210" y="245" textAnchor="middle" fill="#315773" stroke="none" fontSize="13" fontWeight="800">HOLDS THE BONES STEADY TO HEAL</text>
+        </g>
+      )}
+
+      {stage === 5 && (
+        <g stroke="#315773" strokeWidth="3" strokeLinejoin="round">
+          <text x="210" y="48" textAnchor="middle" fill="#315773" stroke="none" fontSize="16" fontWeight="800">CASTS ARE A CARE-TEAM JOB</text>
+          <rect x="35" y="75" width="105" height="150" rx="20" fill="#eaf4fb" />
+          <circle cx="87" cy="118" r="25" fill="#f2c9a7" />
+          <path d="M63 113q6-28 29-23 18 4 21 25-22-15-50-2Z" fill="#725451" stroke="none" />
+          <path d="M69 121q18 12 36 0m-27-8h2m15 0h2" fill="none" stroke="#704f41" strokeWidth="3" strokeLinecap="round" />
+          <path d="M49 204q4-47 38-47t38 47Z" fill="#7fb5cc" />
+          <text x="87" y="251" textAnchor="middle" fill="#315773" stroke="none" fontSize="13" fontWeight="800">1. CHECK</text>
+
+          <path d="M153 148h35m-10-10 10 10-10 10" fill="none" stroke="#f3b84b" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="194" y="75" width="105" height="150" rx="20" fill="#eff8f3" />
+          <path d="M213 115h65v60h-65Z" fill="#f2c9a7" />
+          <path d="M207 126h77v40h-77Z" fill="#fff" />
+          <path d="M213 132h65m-65 10h65m-65 10h65" stroke="#dce8ee" strokeWidth="3" />
+          <path d="M207 128h77v37h-77Z" fill="#70c4b1" />
+          <path d="M213 135h65m-65 10h65m-65 10h65" stroke="#c6f0dc" strokeWidth="3" />
+          <text x="246" y="251" textAnchor="middle" fill="#315773" stroke="none" fontSize="13" fontWeight="800">2. PAD & WRAP</text>
+
+          <path d="M311 148h30m-10-10 10 10-10 10" fill="none" stroke="#f3b84b" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="350" y="75" width="40" height="150" rx="20" fill="#fff5df" />
+          <circle cx="370" cy="115" r="15" fill="#f2c9a7" />
+          <path d="M356 175q2-37 14-37t14 37Z" fill="#8bbba4" />
+          <path d="m363 176 7 8 8-8" fill="none" stroke="#fff" strokeWidth="3" />
+          <text x="370" y="251" textAnchor="middle" fill="#315773" stroke="none" fontSize="12" fontWeight="800">3. TRAINED</text>
+          <text x="210" y="282" textAnchor="middle" fill="#60798b" stroke="none" fontSize="11" fontWeight="700">A specialist uses the right tools to remove a cast safely, too.</text>
+        </g>
+      )}
+
+      {stage === 6 && (
+        <g stroke="#315773" strokeWidth="3" strokeLinejoin="round">
+          <text x="210" y="47" textAnchor="middle" fill="#315773" stroke="none" fontSize="16" fontWeight="800">CAST-CARE REMINDERS</text>
+          <rect x="34" y="75" width="162" height="176" rx="22" fill="#eaf6fc" />
+          <path d="M83 131c12-12 25-17 39-15l29 4c14 2 22 11 21 25l-2 38c-1 14-10 21-24 19l-47-6c-13-2-22-10-25-22-2-10 1-19 9-26Z" fill="#f2c9a7" />
+          <path d="M102 129q14-7 29-5l18 2q12 2 13 14l-2 33q-1 12-13 11l-32-4q-12-2-15-14Z" fill="#70c4b1" />
+          <path d="M68 104c10-15 20-15 28 0m-14-14v29" fill="none" stroke="#62a9d2" strokeWidth="4" strokeLinecap="round" />
+          <path d="m65 91 35 36" stroke="#d55f5f" strokeWidth="5" strokeLinecap="round" />
+          <text x="115" y="223" textAnchor="middle" fill="#315773" stroke="none" fontSize="14" fontWeight="800">KEEP IT DRY</text>
+
+          <rect x="214" y="75" width="172" height="176" rx="22" fill="#fff4e9" />
+          <path d="m250 111 19 33h-38Z" fill="#f2c65e" stroke="#a97c34" strokeWidth="3" />
+          <path d="M250 121v10m0 5v1" stroke="#805a2d" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="311" cy="133" r="22" fill="#f2c9a7" />
+          <path d="M288 129q3-26 25-24 18 3 21 24-20-12-46 0Z" fill="#725451" stroke="none" />
+          <path d="M291 193q4-38 20-38t20 38Z" fill="#8bbba4" />
+          <path d="M302 135h2m14 0h2m-17 8q7 6 14 0" fill="none" stroke="#704f41" strokeWidth="2.5" strokeLinecap="round" />
+          <text x="300" y="222" textAnchor="middle" fill="#315773" stroke="none" fontSize="13" fontWeight="800">TELL A GROWN-UP</text>
+          <text x="300" y="239" textAnchor="middle" fill="#60798b" stroke="none" fontSize="10">if pain, numbness, or swelling gets worse</text>
+        </g>
+      )}
     </svg>
   );
 }
@@ -2070,6 +2251,7 @@ function CastLesson({
 }) {
   const [phase, setPhase] = useState<"learn" | "quick-check" | "final-quiz" | "finished">("learn");
   const [slide, setSlide] = useState(() => Math.min(Math.max(initialSlide, 0), castSlides.length - 1));
+  const [furthestReachedSlide, setFurthestReachedSlide] = useState(() => Math.min(Math.max(initialSlide, 0), castSlides.length - 1));
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [quickCheckSubmitted, setQuickCheckSubmitted] = useState(false);
   const [completedQuickChecks, setCompletedQuickChecks] = useState<Set<number>>(() => new Set());
@@ -2085,6 +2267,7 @@ function CastLesson({
   onProgressRef.current = onProgress;
   const currentSlide = castSlides[slide];
   const currentFinalQuestion = castFinalQuestions[finalQuizIndex];
+  const quickCheckAlreadyPassed = completedQuickChecks.has(slide) || slide < furthestReachedSlide;
 
   useEffect(() => {
     onProgressRef.current({ lessonIndex: 3, slideIndex: slide });
@@ -2093,6 +2276,7 @@ function CastLesson({
   function goToSlide(nextSlide: number) {
     onProgressRef.current({ lessonIndex: 3, slideIndex: nextSlide });
     setSlide(nextSlide);
+    setFurthestReachedSlide((furthest) => Math.max(furthest, nextSlide));
   }
 
   function continueFromSlide() {
@@ -2255,7 +2439,7 @@ function CastLesson({
               <div className="fracture-actions">
                 <button className="back-button" type="button" disabled={slide === 0} onClick={() => goToSlide(slide - 1)}>← Back</button>
                 <button className="primary-button" type="button" onClick={() => {
-                  if (completedQuickChecks.has(slide)) {
+                  if (quickCheckAlreadyPassed) {
                     continueFromSlide();
                     return;
                   }
@@ -2263,7 +2447,7 @@ function CastLesson({
                   setQuickCheckSubmitted(false);
                   setPhase("quick-check");
                 }}>
-                  {completedQuickChecks.has(slide) ? slide === castSlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+                  {quickCheckAlreadyPassed ? slide === castSlides.length - 1 ? "Start final quiz" : "Next slide" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
                 </button>
               </div>
             </div>
@@ -2557,6 +2741,7 @@ function BoneLesson({
   onProgress: (progress: LessonProgress) => void;
 }) {
   const [slide, setSlide] = useState(() => Math.min(Math.max(initialSlide, 0), bones.length));
+  const [furthestReachedSlide, setFurthestReachedSlide] = useState(() => Math.min(Math.max(initialSlide, 0), bones.length));
   const [phase, setPhase] = useState<"learn" | "question" | "practice" | "final-quiz" | "finished">("learn");
   const [placed, setPlaced] = useState<Set<string>>(() => new Set());
   const [selectedBone, setSelectedBone] = useState<string | null>(null);
@@ -2579,6 +2764,7 @@ function BoneLesson({
   const boneIndex = Math.max(slide - 1, 0);
   const focus = bones[boneIndex];
   const functionQuestion = boneFunctions[focus.id];
+  const functionCheckAlreadyPassed = completedFunctionChecks.has(focus.id) || slide < furthestReachedSlide;
   const functionChoices = getFunctionChoices(focus, boneIndex);
   const reviewBone = bones[reviewIndex];
   const reviewQuestion = boneFunctions[reviewBone.id];
@@ -2595,6 +2781,7 @@ function BoneLesson({
   function goToSlide(nextSlide: number) {
     onProgressRef.current({ lessonIndex: 0, slideIndex: nextSlide });
     setSlide(nextSlide);
+    setFurthestReachedSlide((furthest) => Math.max(furthest, nextSlide));
   }
 
   function placeBone(boneId: string, spotId: string) {
@@ -2915,7 +3102,7 @@ function BoneLesson({
                 className="primary-button quick-check-button"
                 type="button"
                 onClick={() => {
-                  if (completedFunctionChecks.has(focus.id)) {
+                  if (functionCheckAlreadyPassed) {
                     advanceAfterBoneCheck();
                     return;
                   }
@@ -2926,7 +3113,7 @@ function BoneLesson({
                   setPhase("question");
                 }}
               >
-                {completedFunctionChecks.has(focus.id) ? slide === bones.length ? "Body map challenge" : "Next bone" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+                {functionCheckAlreadyPassed ? slide === bones.length ? "Body map challenge" : "Next bone" : "Quick check"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
               </button>
               <div className="bone-slide-actions">
                 <button className="back-button" type="button" disabled={slide === 0} onClick={goToPreviousSlide}>← Back</button>
@@ -3393,7 +3580,7 @@ function BoneBeatGame({
     bennyImage.src = createBennyGameArtwork(equippedSkin);
 
     const tileSize = 360;
-    const barrierSpacing = 390;
+    const barrierSpacing = difficulty === "hard" ? 390 : 520;
     const barrierLaneSpacing = 76;
     const playerRadius = 13;
     const hardBoneYOffsets = new Map<string, number[]>();
@@ -3425,7 +3612,7 @@ function BoneBeatGame({
 
     function getGapStart(column: number, verticalChunk: number) {
       if (difficulty !== "hard") {
-        return verticalChunk * 12 + 2 + Math.floor(tileRandom(column, verticalChunk, 47) * 7);
+        return verticalChunk * 12 + 1 + Math.floor(tileRandom(column, verticalChunk, 47) * 6);
       }
 
       let offsets = hardGapOffsets.current.get(verticalChunk);
@@ -3442,6 +3629,13 @@ function BoneBeatGame({
       }
 
       return verticalChunk * 12 + 2 + offsets[column];
+    }
+
+    function isGapLane(column: number, lane: number) {
+      const verticalChunk = Math.floor(lane / 12);
+      const gapStart = getGapStart(column, verticalChunk);
+      const gapWidth = difficulty === "hard" ? 2 : 5;
+      return lane >= gapStart && lane < gapStart + gapWidth;
     }
 
     function getBarrierLaneX(barrierX: number, lane: number) {
@@ -3624,8 +3818,7 @@ function BoneBeatGame({
         }
         for (let lane = firstLane; lane <= lastLane; lane += 1) {
           const verticalChunk = Math.floor(lane / 12);
-          const gapStart = getGapStart(column, verticalChunk);
-          if (lane >= gapStart && lane <= gapStart + (difficulty === "hard" ? 2 : 1)) continue;
+          if (isGapLane(column, lane)) continue;
           const boneY = getBarrierBoneY(column, lane);
           const rotation = (tileRandom(column, lane, 51) - 0.5) * 1.2;
           const size = difficulty === "hard" ? 0.82 + tileRandom(column, lane, 57) * 0.4 : 1.02;
@@ -3643,10 +3836,10 @@ function BoneBeatGame({
       const directions = heldDirections.current;
       const horizontal = Number(directions.has("right")) - Number(directions.has("left"));
       const vertical = Number(directions.has("down")) - Number(directions.has("up"));
-      const velocityX = (difficulty === "hard" ? 390 : 280) + horizontal * (difficulty === "hard" ? 135 : 110);
-      const velocityY = vertical * 250;
+      const velocityX = (difficulty === "hard" ? 390 : 180) + horizontal * (difficulty === "hard" ? 135 : 125);
+      const velocityY = vertical * (difficulty === "hard" ? 250 : 300);
       const magnitude = Math.hypot(velocityX, velocityY);
-      const speedLimit = difficulty === "hard" ? 500 : 360;
+      const speedLimit = difficulty === "hard" ? 500 : 350;
       const scale = magnitude > speedLimit ? speedLimit / magnitude : 1;
       player.current.x += velocityX * scale * delta;
       player.current.y += velocityY * scale * delta;
@@ -3659,11 +3852,11 @@ function BoneBeatGame({
         const barrierX = (column + 1) * barrierSpacing;
         const lane = Math.floor(player.current.y / barrierLaneSpacing);
         for (let nearbyLane = lane - 1; nearbyLane <= lane + 1; nearbyLane += 1) {
-          const verticalChunk = Math.floor(nearbyLane / 12);
-          const gapStart = getGapStart(column, verticalChunk);
-          if (nearbyLane >= gapStart && nearbyLane <= gapStart + (difficulty === "hard" ? 2 : 1)) continue;
+          if (isGapLane(column, nearbyLane)) continue;
           const boneY = getBarrierBoneY(column, nearbyLane);
-          if (Math.abs(player.current.x - getBarrierLaneX(barrierX, nearbyLane)) < 33 && Math.abs(player.current.y - boneY) < 25) {
+          const collisionX = difficulty === "hard" ? 33 : 27;
+          const collisionY = difficulty === "hard" ? 25 : 20;
+          if (Math.abs(player.current.x - getBarrierLaneX(barrierX, nearbyLane)) < collisionX && Math.abs(player.current.y - boneY) < collisionY) {
             collision = true;
             break;
           }
@@ -3792,7 +3985,7 @@ function BoneBeatGame({
         <div className="game-heading">
           <span className="eyebrow">THE BONEYARD</span>
           <h1>Bone Bonanza</h1>
-          <p>{difficulty === "hard" ? "Hard run: scattered bones, wider gaps, and a faster pace." : "Keep moving east through the field. Dodge the bones for as long as you can."}</p>
+          <p>{difficulty === "hard" ? "Hard run: scattered bones, wider gaps, and a faster pace." : "Easy run: extra-wide gaps, fewer barriers, and a slower pace."}</p>
         </div>
         <div className={`bone-map-wrap ${active ? "map-running" : ""}`}>
           <canvas ref={canvasRef} className="bone-map-canvas" aria-label="Top-down map with Benny surrounded by scattered bones" />
@@ -3813,7 +4006,7 @@ function BoneBeatGame({
               )}
               <div className="difficulty-options">
                 <button className={`difficulty-option ${difficulty === "easy" ? "selected" : ""}`} type="button" aria-pressed={difficulty === "easy"} onClick={() => setDifficulty("easy")}>
-                  <strong>Easy</strong><small>Bone rows · steady speed</small>
+                  <strong>Easy</strong><small>Wide gaps · fewer rows · slower pace</small>
                 </button>
                 <button className={`difficulty-option ${difficulty === "hard" ? "selected" : ""}`} type="button" aria-pressed={difficulty === "hard"} onClick={() => setDifficulty("hard")}>
                   <strong>Hard</strong><small>Random bones · faster Benny</small>
