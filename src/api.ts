@@ -25,7 +25,11 @@ export type ApiUser = {
   lesson3QuizCompleted: boolean;
   lesson4QuizCompleted: boolean;
   lesson5QuizCompleted: boolean;
-  lessonProgress: { lessonIndex: 0 | 1 | 2 | 3 | 4; slideIndex: number } | null;
+  lessonProgress: {
+    lessonIndex: 0 | 1 | 2 | 3 | 4;
+    slideIndex: number;
+    lessons?: Partial<Record<0 | 1 | 2 | 3 | 4, number>>;
+  } | null;
   ownedSkins: string[];
   equippedSkin: string;
   streak: { count: number; lastActiveDate: string | null };
@@ -91,6 +95,13 @@ export async function saveProfile(
       username: account?.username,
       email: account?.email,
     }),
+  });
+}
+
+export async function changePassword(currentPassword: string, newPassword: string) {
+  return apiRequest<{ message: string }>("/api/me/password", {
+    method: "PUT",
+    body: JSON.stringify({ currentPassword, newPassword }),
   });
 }
 

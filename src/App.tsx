@@ -5,6 +5,7 @@ import {
   ApiUser,
   authenticate,
   buySkin as apiBuySkin,
+  changePassword,
   claimLessonQuiz,
   clearApiToken,
   earnXp as apiEarnXp,
@@ -148,19 +149,18 @@ const bennySkins: {
   name: string;
   description: string;
   price: number;
-  emoji: string;
   theme: string;
 }[] = [
-  { id: "classic", name: "Classic Benny", description: "Benny's original bone-bright look.", price: 0, emoji: "⭐", theme: "classic" },
-  { id: "cosmic", name: "Cosmic Comet", description: "Ready to zoom through the galaxy.", price: 250, emoji: "🌙", theme: "cosmic" },
-  { id: "inferno", name: "Firecracker", description: "Bringing the sizzle to every lesson.", price: 400, emoji: "🔥", theme: "inferno" },
-  { id: "ocean", name: "Deep Sea Diver", description: "Cool colors for an undersea explorer.", price: 600, emoji: "🌊", theme: "ocean" },
-  { id: "mint", name: "Mint Chip", description: "Fresh, sweet, and extra chill.", price: 800, emoji: "🍃", theme: "mint" },
-  { id: "royal", name: "Royal Bones", description: "The fanciest bone in the kingdom.", price: 1200, emoji: "👑", theme: "royal" },
-  { id: "dino", name: "Dino Dash", description: "A prehistoric pal with a trail of tiny spikes.", price: 1400, emoji: "🦖", theme: "dino" },
-  { id: "bee", name: "Busy Bee", description: "Benny's buzzing by with wings and stripes.", price: 1600, emoji: "🐝", theme: "bee" },
-  { id: "snow", name: "Snow Day", description: "All bundled up for a frosty adventure.", price: 1800, emoji: "❄️", theme: "snow" },
-  { id: "rainbow", name: "Rainbow Pop", description: "A bright, colorful look for sunny days.", price: 2000, emoji: "🌈", theme: "rainbow" },
+  { id: "classic", name: "Classic Benny", description: "Benny's original bone-bright look.", price: 0, theme: "classic" },
+  { id: "cosmic", name: "Cosmic Comet", description: "Ready to zoom through the galaxy.", price: 250, theme: "cosmic" },
+  { id: "inferno", name: "Firecracker", description: "Bringing the sizzle to every lesson.", price: 400, theme: "inferno" },
+  { id: "ocean", name: "Deep Sea Diver", description: "Cool colors for an undersea explorer.", price: 600, theme: "ocean" },
+  { id: "mint", name: "Mint Chip", description: "Fresh, sweet, and extra chill.", price: 800, theme: "mint" },
+  { id: "royal", name: "Royal Bones", description: "The fanciest bone in the kingdom.", price: 1200, theme: "royal" },
+  { id: "dino", name: "Dino Dash", description: "A prehistoric pal with a trail of tiny spikes.", price: 1400, theme: "dino" },
+  { id: "bee", name: "Busy Bee", description: "Benny's buzzing by with wings and stripes.", price: 1600, theme: "bee" },
+  { id: "snow", name: "Snow Day", description: "All bundled up for a frosty adventure.", price: 1800, theme: "snow" },
+  { id: "rainbow", name: "Rainbow Pop", description: "A bright, colorful look for sunny days.", price: 2000, theme: "rainbow" },
 ];
 
 const BennySkinContext = createContext<BennySkinId>("classic");
@@ -180,7 +180,7 @@ function createBennyGameArtwork(skin: BennySkinId) {
   };
   const colors = palettes[skin];
   const accessories: Partial<Record<BennySkinId, string>> = {
-    cosmic: '<circle cx="27" cy="68" r="3" fill="#bca7ff"/><circle cx="175" cy="91" r="3" fill="#8bd8ee"/><path d="M22 131c-11 13-9 29 1 36 11-2 17-11 18-25" fill="#faf7ff" stroke="#24394d" stroke-width="4"/><path d="m23 155-11 5 8 9m15-22 11-2-5 14" fill="#ff9a72" stroke="#24394d" stroke-width="3"/>',
+    cosmic: '<g transform="rotate(-35 36 151)"><path d="M36 122c-8 10-12 23-11 39l11 9 11-9c1-16-3-29-11-39Z" fill="#faf7ff" stroke="#24394d" stroke-width="3.5" stroke-linejoin="round"/><path d="m26 151-10 9 11 2m19-11 10 9-11 2" fill="#ff9a72" stroke="#24394d" stroke-width="3" stroke-linejoin="round"/><path d="M31 168c-6 7-5 13 0 17l5-8 5 8c5-4 6-10 0-17" fill="#ff9a72" stroke="#24394d" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="145" r="5" fill="#8bd8ee" stroke="#24394d" stroke-width="2.5"/><path d="M32 157h8" stroke="#bca7ff" stroke-width="2.5" stroke-linecap="round"/></g>',
     inferno: '<path d="M155 114 177 138" stroke="#d88948" stroke-width="6" stroke-linecap="round"/><path d="M164 113c-6-10 2-15 4-24 2 6 6 8 6 13 5-7 5-14 3-20 12 10 16 21 9 31-6 8-17 8-22 0Z" fill="#ff9a4f" stroke="#24394d" stroke-width="3"/><path d="M173 113c-3-5 2-8 4-11 0 4 3 6 1 10-1 2-3 3-5 1Z" fill="#ffe17b"/>',
     ocean: '<path d="M176 106c-15 25-18 54-12 77 2 9 8 13 14 12 7-2 10-8 10-17 1-25-1-51-12-72Z" fill="#ffdc70" stroke="#24394d" stroke-width="4"/><path d="M167 141q10 6 20 0m-21 17q11 6 22 0" fill="none" stroke="#2b9bc4" stroke-width="5"/>',
     mint: '<path d="M58 84c-3-37 14-63 47-63s50 26 47 63" fill="none" stroke="#24394d" stroke-width="9"/><path d="M59 82c-2-35 15-57 46-57s48 22 46 57" fill="none" stroke="#76c995" stroke-width="5"/><rect x="51" y="77" width="18" height="32" rx="9" fill="#76c995" stroke="#24394d" stroke-width="4"/><rect x="141" y="77" width="18" height="32" rx="9" fill="#76c995" stroke="#24394d" stroke-width="4"/>',
@@ -216,12 +216,13 @@ function Mascot({ small = false, expression = "happy", skin = "classic" }: { sma
       <path className="mascot-leg" d="M78 186c-4 10-10 13-19 14M130 186c3 10 10 13 19 14" />
       {skin === "cosmic" && (
         <g aria-hidden="true" className="benny-accessory rocket-accessory">
-          <path d="M12 169c-8 9-7 16-2 22 7-2 12-7 13-15" fill="#ff9a72" stroke="#24394d" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M23 127c-12 15-15 35-5 47 12 2 24-8 28-27 2-10 0-19-3-26-8 0-15 2-20 6Z" fill="#faf7ff" stroke="#24394d" strokeWidth="3.5" strokeLinejoin="round" />
-          <path d="m19 160-12 5 8 12M38 145l12-1-5 16" fill="#ff9a72" stroke="#24394d" strokeWidth="3" strokeLinejoin="round" />
-          <circle cx="31" cy="145" r="5" fill="#8bd8ee" stroke="#24394d" strokeWidth="2.5" />
-          <path d="m22 174-3 9m11-8-1 10" stroke="#ffd76e" strokeWidth="3" strokeLinecap="round" />
-          <path d="m32 128 2-5m6 8 4-3" stroke="#bca7ff" strokeWidth="2.5" strokeLinecap="round" />
+          <g transform="rotate(-35 36 151)">
+            <path d="M36 122c-8 10-12 23-11 39l11 9 11-9c1-16-3-29-11-39Z" fill="#faf7ff" stroke="#24394d" strokeWidth="3.5" strokeLinejoin="round" />
+            <path d="m26 151-10 9 11 2m19-11 10 9-11 2" fill="#ff9a72" stroke="#24394d" strokeWidth="3" strokeLinejoin="round" />
+            <path d="M31 168c-6 7-5 13 0 17l5-8 5 8c5-4 6-10 0-17" fill="#ff9a72" stroke="#24394d" strokeWidth="3" strokeLinejoin="round" />
+            <circle cx="36" cy="145" r="5" fill="#8bd8ee" stroke="#24394d" strokeWidth="2.5" />
+            <path d="M32 157h8" stroke="#bca7ff" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
         </g>
       )}
       {skin === "ocean" && (
@@ -331,6 +332,7 @@ function LessonSlideStack({ slideKey, children }: { slideKey: string | number; c
 type LessonProgress = {
   lessonIndex: 0 | 1 | 2 | 3 | 4;
   slideIndex: number;
+  lessons?: Partial<Record<0 | 1 | 2 | 3 | 4, number>>;
 };
 
 type Account = {
@@ -420,7 +422,23 @@ function getLessonProgress(account: Account | null): LessonProgress | undefined 
   ) {
     return undefined;
   }
-  return progress;
+  const lessonIndexes = [0, 1, 2, 3, 4] as const;
+  const lessons: Partial<Record<0 | 1 | 2 | 3 | 4, number>> = {};
+  for (const index of lessonIndexes) {
+    const savedSlide = progress.lessons?.[index];
+    if (typeof savedSlide === "number" && Number.isInteger(savedSlide) && savedSlide >= 0) {
+      lessons[index] = savedSlide;
+    }
+  }
+  if (lessons[progress.lessonIndex] === undefined) {
+    lessons[progress.lessonIndex] = progress.slideIndex;
+  }
+  return { ...progress, lessons };
+}
+
+function getLessonSlide(progress: LessonProgress | undefined, lessonIndex: LessonProgress["lessonIndex"]) {
+  return progress?.lessons?.[lessonIndex] ??
+    (progress?.lessonIndex === lessonIndex ? progress.slideIndex : 0);
 }
 
 function Field({
@@ -455,6 +473,7 @@ function SignIn({ onContinue, initialError = "" }: {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const authRequest = useRef<AbortController | null>(null);
@@ -466,6 +485,7 @@ function SignIn({ onContinue, initialError = "" }: {
     authRequest.current = null;
     setIsSubmitting(false);
     setMode(mode === "signin" ? "create" : "signin");
+    setConfirmPassword("");
     setError("");
   }
 
@@ -478,6 +498,10 @@ function SignIn({ onContinue, initialError = "" }: {
       const label = invalidField.labels?.[0]?.textContent?.trim() || "This field";
       setError(`${label}: ${invalidField.validationMessage}`);
       invalidField.focus();
+      return;
+    }
+    if (mode === "create" && password !== confirmPassword) {
+      setError("The passwords don’t match. Please retype your password.");
       return;
     }
 
@@ -589,6 +613,18 @@ function SignIn({ onContinue, initialError = "" }: {
               minLength={4}
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
             />
+            {mode === "create" && (
+              <Field
+                label="Retype password"
+                icon={lockIcon}
+                type="password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Retype your password"
+                minLength={4}
+                autoComplete="new-password"
+              />
+            )}
             {error && <p className="form-error" role="alert">{error}</p>}
             {isSubmitting && (
               <p className="muted" role="status">
@@ -1007,7 +1043,7 @@ const fractureSlides: {
     paragraphs: ["A very hard fall, hit, or twist can sometimes crack or break a bone."],
     points: ["A break can be a tiny crack or a bigger split.", "You cannot always see a broken bone from the outside."],
     question: "Can a broken bone always be seen from the outside?",
-    options: ["Yes, every break is easy to see.", "No, some breaks cannot be seen from the outside.", "Only small cracks can be seen."],
+    options: ["Yes, every break shows on the skin.", "No; some breaks are hidden.", "Only tiny cracks show from outside."],
     answer: 1,
   },
   {
@@ -1019,7 +1055,7 @@ const fractureSlides: {
     paragraphs: ["Fracture is the grown-up, medical word for a broken bone. They mean the same thing."],
     points: ["A small crack is still a fracture.", "A big break is also a fracture."],
     question: "What does “fracture” mean?",
-    options: ["A broken bone.", "A bruise on the skin.", "A bone that is fully healed."],
+    options: ["A broken bone.", "A bruise on your skin.", "A bone that has fully healed."],
     answer: 0,
   },
   {
@@ -1032,7 +1068,7 @@ const fractureSlides: {
     points: ["The pieces have not moved far out of place.", "A doctor checks the bone and decides what care it needs."],
     note: "A doctor checks the bone and decides what care it needs. Never try to move a hurt bone back into place.",
     question: "In a stable fracture, how are the broken ends lined up?",
-    options: ["They are still lined up.", "They have moved far apart.", "The crack goes diagonally."],
+    options: ["Still lined up.", "Moved far out of line.", "Slants diagonally through the bone."],
     answer: 0,
   },
   {
@@ -1044,7 +1080,7 @@ const fractureSlides: {
     paragraphs: ["The broken ends of the bone have moved out of their usual line."],
     points: ["A health professional checks the injury and decides what care it needs.", "Never try to move a hurt bone back into place."],
     question: "What happens in a displaced fracture?",
-    options: ["The broken ends stay lined up.", "The broken ends move out of line.", "The crack goes straight across."],
+    options: ["Stayed in their usual line.", "Moved out of line.", "The crack runs straight across."],
     answer: 1,
   },
   {
@@ -1056,7 +1092,7 @@ const fractureSlides: {
     paragraphs: ["The crack goes diagonally across the bone, like a slanted line."],
     points: ["Oblique describes the direction of the crack.", "The bone can also be stable or displaced."],
     question: "Which way does an oblique fracture go?",
-    options: ["Straight across the bone.", "Diagonally, like a slanted line.", "Around the bone in a circle."],
+    options: ["Straight across from side to side.", "Diagonally, like a slanted line.", "Around the bone in a full circle."],
     answer: 1,
   },
   {
@@ -1068,7 +1104,7 @@ const fractureSlides: {
     paragraphs: ["The crack goes straight across the bone, from one side to the other."],
     points: ["Transverse describes the direction of the crack.", "The bone can also be stable or displaced."],
     question: "Which way does a transverse fracture go?",
-    options: ["Straight across the bone.", "Diagonally across the bone.", "The broken ends move out of line."],
+    options: ["Straight across from side to side.", "Slants diagonally across the bone.", "Broken ends moved out of line."],
     answer: 0,
   },
   {
@@ -1089,7 +1125,7 @@ const fractureSlides: {
     paragraphs: ["The hurt spot might ache or hurt more when you try to move it. Sometimes the bone does not look different."],
     points: ["A doctor or nurse is the one who can tell if a bone is broken.", "They may use a special picture called an X-ray (EKS-ray)."],
     question: "Who can tell if a bone is broken?",
-    options: ["A doctor or nurse.", "Only a friend.", "You can always tell by looking."],
+    options: ["A doctor or nurse.", "Only a friend who saw it.", "You can tell just by looking."],
     answer: 0,
   },
   {
@@ -1100,7 +1136,7 @@ const fractureSlides: {
     points: ["Strong pain, puffiness, or a bruise.", "The arm or leg looks an unusual shape.", "It is hard to move or use that part.", "Tingling or numbness (NUHM-niss), or fingers or toes that look blue or feel cold."],
     note: "These are warning signs for both a break and a fracture. Other hurts can cause them too, so a grown-up and a health professional can help figure it out.",
     question: "Which could be a warning sign of a broken bone?",
-    options: ["Strong pain and swelling.", "Feeling hungry.", "A runny nose."],
+    options: ["Strong pain and swelling.", "Feeling hungry after a meal.", "Having a runny nose today."],
     answer: 0,
   },
   {
@@ -1111,7 +1147,7 @@ const fractureSlides: {
     paragraphs: ["Stop playing and keep the hurt part still. Ask a grown-up for help—do not push, poke, or try to straighten it."],
     points: ["Get emergency help right away if a bone is showing, there is a lot of bleeding, or fingers or toes turn blue, cold, or numb.", "If you are not with a grown-up, call your local emergency number."],
     question: "What should you do if you think you broke a bone?",
-    options: ["Try to straighten it yourself.", "Keep playing and ignore it.", "Keep it still and tell a grown-up."],
+    options: ["Try to straighten the bone yourself.", "Keep playing and ignore the pain.", "Keep it still; tell a grown-up."],
     answer: 2,
   },
 ];
@@ -1119,7 +1155,7 @@ const fractureSlides: {
 const fractureFinalQuestions = [
   {
     question: "An X-ray shows a tiny crack in a bone. Does it count as a fracture?",
-    options: ["Yes, a small crack is still a fracture.", "No, only a bone split in two is a fracture.", "No, a crack is the same as a bruise."],
+    options: ["Yes; even a small crack is a fracture.", "No; only a bone split in two counts.", "No; a crack is just a bruise."],
     answer: 0,
   },
   {
@@ -1149,24 +1185,68 @@ const fractureFinalQuestions = [
   },
   {
     question: "A health professional wants to check whether a bone has a crack. What might they use?",
-    options: ["An X-ray picture.", "A hearing test.", "A thermometer only."],
+    options: ["An X-ray picture.", "A hearing test for sounds.", "A thermometer to check temperature."],
     answer: 0,
   },
   {
     question: "A teammate has a badly hurt arm. Someone suggests pulling it straight. What should you do?",
-    options: ["Keep it still and get a grown-up; don't try to straighten it.", "Pull it gently until it looks straight.", "Ask them to move it around to test it."],
+    options: ["Keep it still and get a grown-up.", "Pull it gently to make it look straight.", "Have them move it around to test it."],
     answer: 0,
   },
   {
     question: "Which injury needs emergency help right away?",
-    options: ["A small bruise with no other symptoms.", "A bone showing through the skin or fingers turning blue and cold.", "A sore spot that feels better after resting."],
+    options: ["A small bruise with no other symptoms.", "A bone showing or fingers turning blue and cold.", "A sore spot that feels better after resting."],
     answer: 1,
   },
 ];
 
+function LessonCompletionPopup({
+  lessonNumber,
+  nextLessonName,
+  onContinue,
+  onBack,
+}: {
+  lessonNumber: number;
+  nextLessonName?: string;
+  onContinue: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="game-modal lesson-completion-modal" role="presentation">
+      <div className="game-modal-backdrop lesson-completion-backdrop" aria-hidden="true">
+        <div className="game-modal-rays" />
+      </div>
+      <section className="game-modal-frame lesson-completion-frame" role="dialog" aria-modal="true" aria-labelledby="lesson-completion-title">
+        <div className="game-modal-ribbon lesson-completion-ribbon" aria-hidden="true">
+          <BoneSymbol className="game-modal-ribbon-bone" /> Lesson {lessonNumber} complete!
+        </div>
+        <div className="lesson-completion-content">
+          <span className="lesson-completion-check" aria-hidden="true">
+            <Icon size={34}><path d="m6 12 4 4L18 8" /></Icon>
+          </span>
+          <h2 id="lesson-completion-title">Congratulations!</h2>
+          <p>
+            {nextLessonName
+              ? `${nextLessonName} is now open. Ready to keep learning?`
+              : "You finished every lesson. Amazing work!"}
+          </p>
+          <div className="lesson-completion-actions">
+            <button className="primary-button" type="button" onClick={onContinue}>
+              {nextLessonName ? `Start ${nextLessonName}` : "Back to my lessons"}
+              <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+            </button>
+            {nextLessonName && <button className="back-button" type="button" onClick={onBack}>Back to my lessons</button>}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function FractureLesson({
   onBack,
   onComplete,
+  onNextLesson,
   onQuizComplete,
   finalQuizXpAlreadyClaimed,
   initialSlide,
@@ -1174,6 +1254,7 @@ function FractureLesson({
 }: {
   onBack: () => void;
   onComplete: () => void;
+  onNextLesson: () => void;
   onQuizComplete: (earnedXp: number) => void;
   finalQuizXpAlreadyClaimed: boolean;
   initialSlide: number;
@@ -1342,6 +1423,12 @@ function FractureLesson({
             <button className="primary-button" type="button" onClick={onComplete}>Back to my lessons</button>
           </div>
         </section>
+        <LessonCompletionPopup
+          lessonNumber={2}
+          nextLessonName="Lesson 3: How bones heal"
+          onBack={onComplete}
+          onContinue={() => { onComplete(); onNextLesson(); }}
+        />
       </main>
     );
   }
@@ -1505,7 +1592,7 @@ const healingSlides = [
     points: ["The area may feel sore or tender.", "Swelling can make the area feel tight and uncomfortable."],
     vocabulary: [{ word: "Fracture", pronunciation: "FRAK-cher" }, { word: "Nerves", pronunciation: "NURVZ" }],
     question: "Why can a fracture hurt?",
-    options: ["The bone and nearby tissues are injured.", "The bone has stopped being alive.", "Your muscles have turned into bone."],
+    options: ["Nearby tissues and the bone are injured.", "The bone has stopped being alive.", "Your muscles have turned into bone."],
     answer: 0,
   },
   {
@@ -1519,7 +1606,7 @@ const healingSlides = [
       { word: "Immune", pronunciation: "ih-MYOON" },
     ],
     question: "What do immune cells do near a fracture?",
-    options: ["Help clean up damaged tissue.", "Make the bone move around.", "Turn the swelling into a bruise."],
+    options: ["Clean up damaged tissue.", "Make the bone move around.", "Turn swelling into a bruise."],
     answer: 0,
   },
   {
@@ -1532,7 +1619,7 @@ const healingSlides = [
       { word: "Callus", pronunciation: "KAL-us" },
     ],
     question: "What is the soft callus made of at first?",
-    options: ["Soft cartilage and repair tissue.", "A new layer of skin.", "A metal-like shell."],
+    options: ["Cartilage and repair tissue.", "A new layer of skin.", "A hard, metal-like shell."],
     answer: 0,
   },
   {
@@ -1545,7 +1632,7 @@ const healingSlides = [
       { word: "Fracture", pronunciation: "FRAK-cher" },
     ],
     question: "What happens to the soft callus as healing continues?",
-    options: ["It gradually hardens into new bone.", "It disappears in one day.", "It changes into a muscle."],
+    options: ["It gradually becomes harder bone.", "It disappears completely in one day.", "It changes into a muscle."],
     answer: 0,
   },
 ];
@@ -1553,17 +1640,17 @@ const healingSlides = [
 const healingFinalQuestions = [
   {
     question: "What can cause swelling after a fracture?",
-    options: ["The body's early response after blood vessels are injured.", "The bone growing too long.", "The soft callus disappearing."],
+    options: ["The body's response to injured blood vessels.", "The bone growing too long during healing.", "The soft callus disappearing too soon."],
     answer: 0,
   },
   {
     question: "What does the soft callus do?",
-    options: ["It makes a soft bridge around the break.", "It sends pain messages to the brain.", "It keeps immune cells away."],
+    options: ["A soft bridge forms around the break.", "It sends pain messages up to the brain.", "It keeps immune cells away from the break."],
     answer: 0,
   },
   {
     question: "What happens as the fracture keeps healing?",
-    options: ["The soft callus gradually becomes hard bone.", "The blood clot becomes a muscle.", "The bone stops needing care right away."],
+    options: ["The soft callus slowly becomes hard bone.", "The blood clot suddenly becomes a muscle.", "The bone stops needing care right away."],
     answer: 0,
   },
 ];
@@ -1710,6 +1797,7 @@ function HealingStageIllustration({ stage }: { stage: number }) {
 function HealingLesson({
   onBack,
   onComplete,
+  onNextLesson,
   onQuizComplete,
   xpAlreadyClaimed,
   initialSlide,
@@ -1717,6 +1805,7 @@ function HealingLesson({
 }: {
   onBack: () => void;
   onComplete: () => void;
+  onNextLesson: () => void;
   onQuizComplete: (earnedXp: number) => void;
   xpAlreadyClaimed: boolean;
   initialSlide: number;
@@ -1871,6 +1960,12 @@ function HealingLesson({
             <button className="primary-button" type="button" onClick={onComplete}>Back to my lessons</button>
           </div>
         </section>
+        <LessonCompletionPopup
+          lessonNumber={3}
+          nextLessonName="Lesson 4: Casts and cast care"
+          onBack={onComplete}
+          onContinue={() => { onComplete(); onNextLesson(); }}
+        />
       </main>
     );
   }
@@ -2003,7 +2098,7 @@ const castSlides = [
     ],
     points: ["Your body heals the bone. The cast helps protect it.", "A doctor or nurse decides what kind of support you need."],
     question: "How can a cast help?",
-    options: ["It helps keep an injured part still and safe.", "It fixes a bone in one day.", "It takes the place of a bone."],
+    options: ["It keeps the injured part still and safe.", "It fixes a bone in just one day.", "It takes the place of a real bone."],
     answer: 0,
   },
   {
@@ -2017,7 +2112,7 @@ const castSlides = [
     ],
     points: ["A care team may use fiberglass or plaster.", "The padding sits between your skin and the hard shell."],
     question: "What happens when hard-cast layers set?",
-    options: ["They become a firm shell around the padding.", "They turn into skin.", "They make the bone wiggle."],
+    options: ["They form a firm shell around padding.", "They turn into a layer of skin.", "They make the broken bone wiggle."],
     answer: 0,
   },
   {
@@ -2031,7 +2126,7 @@ const castSlides = [
     ],
     points: ["Soft supports can be made from bendy material or fabric.", "Never take off a cast or brace without asking your care team."],
     question: "How can a soft cast be different from a hard cast?",
-    options: ["It can bend more and may be removable.", "It is always made of metal.", "It never needs a doctor's advice."],
+    options: ["It bends more and may be removable.", "It is always made from metal.", "It never needs advice from a doctor."],
     answer: 0,
   },
   {
@@ -2045,7 +2140,7 @@ const castSlides = [
     ],
     points: ["A cast should feel snug, not painfully tight.", "Tell a grown-up if your cast hurts or feels too tight."],
     question: "Why does a cast help hold an injured part still?",
-    options: ["To help protect it while your body heals.", "To stop your body from healing.", "To make the cast grow."],
+    options: ["To protect it while your body heals.", "To stop your body from healing.", "To make the cast keep growing."],
     answer: 0,
   },
   {
@@ -2059,7 +2154,7 @@ const castSlides = [
     ],
     points: ["When it is time, a trained professional uses a special vibrating saw to remove a hard cast.", "The saw cuts the hard cast, not your skin. Never try to cut off a cast yourself."],
     question: "Who should put on or take off a cast?",
-    options: ["A trained doctor, nurse, or cast specialist.", "A friend at home.", "You, using scissors."],
+    options: ["A trained doctor, nurse, or specialist.", "A friend who is helping at home.", "You, using a pair of scissors."],
     answer: 0,
   },
   {
@@ -2074,7 +2169,7 @@ const castSlides = [
     ],
     points: ["Do not poke things inside your cast or pull out its padding.", "Do not walk or stand on your cast unless your care team says it is okay.", "Tell a grown-up right away if pain gets worse, or your fingers or toes feel numb, have tingling or swelling, feel cold, or look blue."],
     question: "What should you do if your fingers feel numb or look blue?",
-    options: ["Tell a grown-up right away so they can contact your care team.", "Put something inside the cast to scratch.", "Try to loosen the cast by yourself."],
+    options: ["Tell a grown-up now; call your care team.", "Put a small object inside the cast to scratch.", "Try loosening the cast at home by yourself."],
     answer: 0,
   },
 ];
@@ -2101,22 +2196,22 @@ function CastSlideText({
 const castFinalQuestions = [
   {
     question: "How can a hard cast help?",
-    options: ["It helps keep an injured part safe and still.", "It heals the bone all by itself.", "It makes the bone wiggle."],
+    options: ["It keeps an injured part safe and still.", "It heals the bone all by itself.", "It makes the injured bone wiggle."],
     answer: 0,
   },
   {
     question: "What can be used to make a hard cast?",
-    options: ["Fiberglass or plaster, with soft padding underneath.", "Only paper and glue.", "Metal wires against your skin."],
+    options: ["Fiberglass or plaster with soft padding.", "Only paper held together with glue.", "Metal wires pressed against your skin."],
     answer: 0,
   },
   {
     question: "Who should take off a hard cast?",
-    options: ["A trained doctor, nurse, or cast specialist.", "The person wearing it.", "A friend with scissors."],
+    options: ["A trained doctor, nurse, or specialist.", "The person who is wearing the cast.", "A friend who has a pair of scissors."],
     answer: 0,
   },
   {
     question: "What should you do if your fingers feel numb or look blue?",
-    options: ["Tell a grown-up right away so they can call your care team.", "Put a ruler inside your cast.", "Try to loosen your cast yourself."],
+    options: ["Tell a grown-up now; call your care team.", "Put a ruler inside your cast to scratch it.", "Try loosening your cast at home by yourself."],
     answer: 0,
   },
 ];
@@ -2271,6 +2366,7 @@ function CastIllustration({ stage }: { stage: number }) {
 function CastLesson({
   onBack,
   onComplete,
+  onNextLesson,
   onQuizComplete,
   xpAlreadyClaimed,
   initialSlide,
@@ -2278,6 +2374,7 @@ function CastLesson({
 }: {
   onBack: () => void;
   onComplete: () => void;
+  onNextLesson: () => void;
   onQuizComplete: (earnedXp: number) => void;
   xpAlreadyClaimed: boolean;
   initialSlide: number;
@@ -2421,6 +2518,12 @@ function CastLesson({
             <button className="primary-button" type="button" onClick={onComplete}>Back to my lessons</button>
           </div>
         </section>
+        <LessonCompletionPopup
+          lessonNumber={4}
+          nextLessonName="Lesson 5: X-ray explorer"
+          onBack={onComplete}
+          onContinue={() => { onComplete(); onNextLesson(); }}
+        />
       </main>
     );
   }
@@ -2561,7 +2664,7 @@ const xraySlides = [
     vocabulary: [{ word: "X-ray", pronunciation: "EKS-ray" }],
     image: "normal",
     question: "What can an X-ray help a doctor see?",
-    options: ["Bones inside the body.", "A person's thoughts.", "How fast someone can run."],
+    options: ["Bones inside the body.", "A person's thoughts and memories.", "How fast someone can run."],
     answer: 0,
   },
   {
@@ -2572,7 +2675,7 @@ const xraySlides = [
     vocabulary: [{ word: "Joint", pronunciation: "JOYNT" }, { word: "Fracture", pronunciation: "FRAK-cher" }],
     image: "normal",
     question: "What do the light shapes in this hand X-ray show?",
-    options: ["Bones.", "The person's muscles moving.", "A cast."],
+    options: ["Bones.", "The person's muscles as they move.", "A cast around the hand."],
     answer: 0,
   },
   {
@@ -2583,7 +2686,7 @@ const xraySlides = [
     vocabulary: [{ word: "Fracture", pronunciation: "FRAK-cher" }],
     image: "forearm",
     question: "What might a line or gap inside a bone mean?",
-    options: ["It could be a fracture that a doctor should check.", "It always means the bone is healthy.", "It means the bone has disappeared."],
+    options: ["A possible fracture for a doctor to check.", "It always means the bone is healthy.", "It means the bone has disappeared."],
     answer: 0,
   },
   {
@@ -2599,7 +2702,7 @@ const xraySlides = [
     ],
     image: "wrist",
     question: "Who should decide what an X-ray means?",
-    options: ["A trained health professional.", "A friend guessing from the picture.", "The person should diagnose themself."],
+    options: ["A trained health professional.", "A friend guessing from the picture.", "The person looking should diagnose themself."],
     answer: 0,
   },
 ] as const;
@@ -2607,15 +2710,15 @@ const xraySlides = [
 const xrayFinalQuestions = [
   {
     question: "What do bones usually look like in an X-ray?",
-    options: ["Light shapes inside the body.", "Bright red lines on the skin.", "Moving shadows."],
+    options: ["Light shapes inside the body.", "Bright red lines across the skin.", "Shadows that move around in the picture."],
     answer: 0,
   },
   {
     question: "Look at this teaching X-ray. Does this example show a fracture?",
     options: [
-      "Yes. This example shows fractures, and a health professional confirms what an X-ray means.",
-      "No. The bone shapes are smooth and unbroken.",
-      "I can diagnose the person from this picture.",
+      "Yes; a health professional confirms what an X-ray shows.",
+      "No; all the bone shapes look smooth and unbroken.",
+      "I can diagnose the person just from this picture.",
     ],
     answer: 0,
     image: "forearm",
@@ -2623,16 +2726,16 @@ const xrayFinalQuestions = [
   {
     question: "In this normal-hand example, do you see a clear fracture line?",
     options: [
-      "No clear fracture line is shown here; a health professional interprets real X-rays.",
-      "Yes. Every dark space between bones is a fracture.",
-      "I can tell for sure that the hand is injured.",
+      "No clear fracture line; a professional interprets real X-rays.",
+      "Yes; every dark space between bones is a fracture.",
+      "I can tell for sure the hand is injured.",
     ],
     answer: 0,
     image: "normal",
   },
   {
     question: "You notice a possible line in a bone on an X-ray. What should happen next?",
-    options: ["A health professional should check the picture.", "You should diagnose it yourself.", "The person should move the bone to test it."],
+    options: ["A health professional should check the picture.", "You should diagnose the picture yourself.", "The person should move the bone to test it."],
     answer: 0,
   },
   {
@@ -2642,7 +2745,7 @@ const xrayFinalQuestions = [
   },
   {
     question: "What does “displaced” tell a health professional?",
-    options: ["The broken ends have moved out of their usual line.", "The crack slants across the bone.", "The bone is completely healed."],
+    options: ["The broken ends moved out of line.", "The crack slants across the bone.", "The bone is completely healed."],
     answer: 0,
   },
 ] as const;
@@ -2833,6 +2936,11 @@ function XrayLesson({
             <button className="primary-button" type="button" onClick={() => { onComplete(); }}>Back to my lessons</button>
           </div>
         </section>
+        <LessonCompletionPopup
+          lessonNumber={5}
+          onBack={onComplete}
+          onContinue={onComplete}
+        />
       </main>
     );
   }
@@ -3169,6 +3277,7 @@ function SkeletonMap({
 function BoneLesson({
   onBack,
   onComplete,
+  onNextLesson,
   onPlayGame,
   onQuizComplete,
   xpAlreadyClaimed,
@@ -3177,6 +3286,7 @@ function BoneLesson({
 }: {
   onBack: () => void;
   onComplete: () => void;
+  onNextLesson: () => void;
   onPlayGame: () => void;
   onQuizComplete: (earnedXp: number) => void;
   xpAlreadyClaimed: boolean;
@@ -3409,6 +3519,12 @@ function BoneLesson({
             <button className="back-button" type="button" onClick={onComplete}>Back to my lessons</button>
           </div>
         </section>
+        <LessonCompletionPopup
+          lessonNumber={1}
+          nextLessonName="Lesson 2: Fractures"
+          onBack={onComplete}
+          onContinue={() => { onComplete(); onNextLesson(); }}
+        />
       </main>
     );
   }
@@ -3849,6 +3965,64 @@ const dailyQuestions = [
   },
 ];
 
+const boneFacts = [
+  "Your bones are living tissue that is constantly being renewed.",
+  "Most adults have 206 bones, while babies start with more that later fuse together.",
+  "The femur, or thigh bone, is the longest bone in the human body.",
+  "The stapes, a tiny bone in your middle ear, is the smallest bone in your body.",
+  "Bone marrow inside some bones makes blood cells.",
+  "Your skull is made of several bones that help protect your brain.",
+  "Your rib cage helps protect your heart and lungs.",
+  "Your backbone is made of small bones called vertebrae.",
+  "Your kneecap is also called the patella.",
+  "Your collarbone is also called the clavicle.",
+  "The shoulder blade is also called the scapula.",
+  "Your lower jaw bone is called the mandible.",
+  "The tiny bones in your middle ear help carry sound vibrations.",
+  "Each hand has 27 bones, including the small bones in your wrist.",
+  "Each foot has 26 bones that help support your body and movement.",
+  "The bones in your fingers are called phalanges.",
+  "Your teeth are not bones, even though both contain minerals.",
+  "Tooth enamel is the hardest substance in the human body.",
+  "Calcium is one of the minerals that helps keep bones strong.",
+  "Vitamin D helps your body absorb calcium.",
+  "Moving your body regularly helps support strong, healthy bones.",
+  "Bones can repair themselves after a break with help from the body.",
+  "A cast helps keep a broken bone still while it heals.",
+  "Cartilage cushions the ends of bones where many joints meet.",
+  "Ligaments connect bones to other bones.",
+  "Tendons connect muscles to bones.",
+  "Your elbow and knee are examples of joints where bones meet.",
+  "Not all bones are shaped alike: some are long, flat, or irregular.",
+  "The coccyx, often called the tailbone, is at the bottom of your spine.",
+  "Your skeleton helps support your body and gives muscles places to attach.",
+];
+
+function getDailyBoneFacts() {
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+  const daysPerCycle = boneFacts.length / 2;
+  const cycle = Math.floor(dayNumber / daysPerCycle);
+  const dayInCycle = dayNumber % daysPerCycle;
+  const shuffled = [...boneFacts];
+  let seed = cycle + 1;
+
+  function random() {
+    seed = (seed * 1_664_525 + 1_013_904_223) % 4_294_967_296;
+    return seed / 4_294_967_296;
+  }
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return {
+    dateKey,
+    facts: shuffled.slice(dayInCycle * 2, dayInCycle * 2 + 2),
+  };
+}
+
 function GameModal({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   const reduceMotion = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -3966,6 +4140,7 @@ function BoneBeatGame({
   const equippedSkin = useContext(BennySkinContext);
   const [active, setActive] = useState(false);
   const [dead, setDead] = useState(false);
+  const [showGameHelp, setShowGameHelp] = useState(() => window.localStorage.getItem("bone-buddies-game-help-seen") !== "true");
   const [showRecoveryQuiz, setShowRecoveryQuiz] = useState(false);
   const [recoveryQuizQuestions, setRecoveryQuizQuestions] = useState<RecoveryQuestion[]>([]);
   const [difficulty, setDifficulty] = useState<"easy" | "hard">("easy");
@@ -3975,6 +4150,8 @@ function BoneBeatGame({
   const heldDirections = useRef(new Set<string>());
   const player = useRef({ x: 0, y: 0, angle: 0 });
   const runStart = useRef(0);
+  const helpPauseStartedAt = useRef(0);
+  const resumeAfterHelp = useRef(false);
   const seed = useRef(0);
   const hardGapOffsets = useRef(new Map<number, number[]>());
   const collectedStars = useRef(new Set<string>());
@@ -3995,6 +4172,26 @@ function BoneBeatGame({
       lesson4Completed,
     ));
     setShowRecoveryQuiz(true);
+  }
+
+  function openGameHelp() {
+    resumeAfterHelp.current = active;
+    if (active) {
+      heldDirections.current.clear();
+      helpPauseStartedAt.current = performance.now();
+      setActive(false);
+    }
+    setShowGameHelp(true);
+  }
+
+  function closeGameHelp() {
+    window.localStorage.setItem("bone-buddies-game-help-seen", "true");
+    setShowGameHelp(false);
+    if (resumeAfterHelp.current) {
+      runStart.current += performance.now() - helpPauseStartedAt.current;
+      resumeAfterHelp.current = false;
+      setActive(true);
+    }
   }
 
   function startRun() {
@@ -4422,13 +4619,15 @@ function BoneBeatGame({
       <header className="game-topbar">
         <button className="lesson-back" type="button" onClick={onExit}>← Dashboard</button>
         <BoneLogo />
-        <div className="game-xp-pill"><AnimatedNumber value={xp} /> XP</div>
+        <div className="game-topbar-tools">
+          <button className="game-help-button" type="button" onClick={openGameHelp}>How to play</button>
+          <div className="game-xp-pill"><AnimatedNumber value={xp} /> XP</div>
+        </div>
       </header>
       <section className="game-shell">
         <div className="game-heading">
           <span className="eyebrow">THE BONEYARD</span>
           <h1>Bone Bonanza</h1>
-          <p>{difficulty === "hard" ? "Hard run: scattered bones, wider gaps, and a faster pace." : "Easy run: extra-wide gaps, fewer barriers, and a slower pace."}</p>
         </div>
         <div className={`bone-map-wrap ${active ? "map-running" : ""}`}>
           <canvas ref={canvasRef} className="bone-map-canvas" aria-label="Top-down map with Benny surrounded by scattered bones" />
@@ -4502,6 +4701,24 @@ function BoneBeatGame({
         )}
         {!active && !dead && <button className="game-save-link" type="button" onClick={onExit}>Save XP and head home</button>}
       </section>
+      {showGameHelp && (
+        <div className="game-help-backdrop">
+          <section className="game-help-card" role="dialog" aria-modal="true" aria-labelledby="game-help-title">
+            <span className="eyebrow">WELCOME TO THE BONEYARD</span>
+            <h2 id="game-help-title">How to play Bone Bonanza</h2>
+            <ol>
+              <li><strong>Benny runs automatically</strong> to the right, so focus on steering.</li>
+              <li><strong>Move around the bones</strong> with the arrow keys or WASD. On a touchscreen, press and hold the direction buttons.</li>
+              <li><strong>Find the gaps and collect stars.</strong> Stars earn XP; each one is worth 1 XP on Easy or 5 XP on Hard.</li>
+              <li><strong>Avoid hitting bones.</strong> Starting a run or trying another life costs 10 XP.</li>
+            </ol>
+            <p>Choose Easy for wider gaps and a slower pace, or Hard for a faster challenge.</p>
+            <button className="game-start-button" type="button" onClick={closeGameHelp}>
+              {resumeAfterHelp.current ? "Resume game" : "Got it!"}
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
@@ -4517,49 +4734,49 @@ const lesson1RecoveryQuestions: RecoveryQuestion[] = [
   {
     id: "lesson1-skull-protection",
     question: "Which bone protects your brain?",
-    options: ["Skull", "Femur", "Tibia"],
+    options: ["Your skull.", "Your femur.", "Your tibia."],
     answer: 0,
   },
   {
     id: "lesson1-rib-protection",
     question: "What do your ribs help protect?",
-    options: ["Your brain", "Your heart and lungs", "Your knees"],
+    options: ["Your brain and nerves.", "Your heart and lungs.", "Your knees and ankles."],
     answer: 1,
   },
   {
     id: "lesson1-femur",
     question: "Which is the longest, strongest bone in your body?",
-    options: ["Patella", "Humerus", "Femur"],
+    options: ["Patella, the kneecap.", "Humerus, the upper-arm bone.", "Femur, the thigh bone."],
     answer: 2,
   },
   {
     id: "lesson1-spine",
     question: "Which bones help support your back and protect your spinal cord?",
-    options: ["Vertebrae in your spine", "Carpals in your wrist", "Ribs in your chest"],
+    options: ["Vertebrae along your spine.", "Carpals inside your wrist.", "Ribs around your chest."],
     answer: 0,
   },
   {
     id: "lesson1-humerus",
     question: "Where is the humerus?",
-    options: ["Upper arm", "Lower leg", "Chest"],
+    options: ["The upper arm.", "The lower leg.", "The chest area."],
     answer: 0,
   },
   {
     id: "lesson1-patella",
     question: "What is another name for your kneecap?",
-    options: ["Patella", "Pelvis", "Radius"],
+    options: ["Patella, your kneecap.", "Pelvis, your hip area.", "Radius, a forearm bone."],
     answer: 0,
   },
   {
     id: "lesson1-pelvis",
     question: "Which bone group helps support your body where your legs join your trunk?",
-    options: ["Pelvis", "Skull", "Sternum"],
+    options: ["The pelvis.", "The skull.", "The sternum."],
     answer: 0,
   },
   {
     id: "lesson1-carpals",
     question: "The small bones in your wrist are called what?",
-    options: ["Carpals", "Tibias", "Ribs"],
+    options: ["Carpals in your wrist.", "Tibias in your lower legs.", "Ribs in your chest."],
     answer: 0,
   },
 ];
@@ -4568,49 +4785,49 @@ const lesson2RecoveryQuestions: RecoveryQuestion[] = [
   {
     id: "lesson2-fracture-word",
     question: "A doctor says there is a fracture. What does that mean?",
-    options: ["A bone is broken.", "A muscle is stronger.", "A bruise has healed."],
+    options: ["A bone has broken.", "A muscle has grown stronger.", "A bruise has fully healed."],
     answer: 0,
   },
   {
     id: "lesson2-stable",
     question: "An X-ray shows the broken bone ends still lined up. Is it stable or displaced?",
-    options: ["Stable", "Displaced", "Neither; that means it is a bruise"],
+    options: ["Stable: still lined up.", "Displaced: moved out of line.", "Neither; it must be a bruise."],
     answer: 0,
   },
   {
     id: "lesson2-displaced",
     question: "The broken bone ends have moved out of line. What word describes this?",
-    options: ["Transverse", "Displaced", "Stable"],
+    options: ["Transverse: a straight-across crack.", "Displaced: ends moved out of line.", "Stable: ends stay lined up."],
     answer: 1,
   },
   {
     id: "lesson2-oblique",
     question: "A crack slants diagonally across a bone. What type is it?",
-    options: ["Oblique", "Transverse", "Stable"],
+    options: ["Oblique: a slanted crack.", "Transverse: a straight-across crack.", "Stable: the ends stay lined up."],
     answer: 0,
   },
   {
     id: "lesson2-transverse",
     question: "A crack runs straight across a bone. What type is it?",
-    options: ["Displaced", "Oblique", "Transverse"],
+    options: ["Displaced: the ends moved out of line.", "Oblique: the crack slants across.", "Transverse: the crack goes straight across."],
     answer: 2,
   },
   {
     id: "lesson2-warning-sign",
     question: "Which could be a warning sign of a broken bone?",
-    options: ["Strong pain and swelling", "A runny nose", "Feeling thirsty"],
+    options: ["Strong pain with swelling.", "A runny nose and sneezing.", "Feeling thirsty after playing."],
     answer: 0,
   },
   {
     id: "lesson2-first-aid",
     question: "What should you do if you think someone broke a bone?",
-    options: ["Keep it still and tell a grown-up", "Try to straighten it", "Ask them to keep playing"],
+    options: ["Keep it still; tell a grown-up.", "Try to straighten the injured bone.", "Ask them to keep playing the game."],
     answer: 0,
   },
   {
     id: "lesson2-emergency",
     question: "Which sign means you should get emergency help right away?",
-    options: ["A bone is showing or fingers turn blue and cold", "A small bruise", "A scratch that stopped bleeding"],
+    options: ["A bone shows, or fingers turn blue and cold.", "A small bruise with no other signs or pain.", "A small scratch that stopped bleeding without help."],
     answer: 0,
   },
 ];
@@ -4619,19 +4836,19 @@ const lesson3RecoveryQuestions: RecoveryQuestion[] = [
   {
     id: "lesson3-pain",
     question: "Why can a broken bone hurt?",
-    options: ["The injury affects nearby tissues and nerves.", "The bone has turned into muscle.", "The body has stopped sending blood."],
+    options: ["Nearby tissues and nerves are affected.", "The bone has turned into muscle.", "The body has stopped sending blood."],
     answer: 0,
   },
   {
     id: "lesson3-early-healing",
     question: "What happens soon after a bone breaks?",
-    options: ["Blood collects and forms a clot near the break.", "The soft callus turns hard right away.", "The bone pieces disappear."],
+    options: ["Blood gathers and forms a clot by the break.", "The soft callus hardens before healing can begin.", "The broken bone pieces disappear from the X-ray."],
     answer: 0,
   },
   {
     id: "lesson3-callus",
     question: "What happens to the soft callus as the bone heals?",
-    options: ["It gradually hardens into new bone.", "It turns into skin.", "It makes the break wider."],
+    options: ["It slowly hardens into new bone.", "It turns into a layer of skin.", "It makes the break wider over time."],
     answer: 0,
   },
 ];
@@ -4640,25 +4857,25 @@ const lesson4RecoveryQuestions: RecoveryQuestion[] = [
   {
     id: "lesson4-cast-purpose",
     question: "How does a cast help an injured bone?",
-    options: ["It helps keep the injured part still and protected.", "It heals the bone all by itself.", "It makes the bone move more."],
+    options: ["It keeps the injured part still and protected.", "It heals the bone all by itself.", "It makes the injured bone move more."],
     answer: 0,
   },
   {
     id: "lesson4-hard-cast",
     question: "What can a hard cast be made from?",
-    options: ["Fiberglass or plaster over soft padding.", "Paper and glue.", "Metal placed against the skin."],
+    options: ["Fiberglass or plaster over soft padding.", "Paper and glue wrapped around the arm.", "Metal placed directly against the skin."],
     answer: 0,
   },
   {
     id: "lesson4-cast-removal",
     question: "Who should remove a hard cast?",
-    options: ["A trained health professional.", "The person wearing it.", "A friend with scissors."],
+    options: ["A trained health professional.", "The person wearing the cast.", "A friend holding sharp scissors."],
     answer: 0,
   },
   {
     id: "lesson4-cast-care",
     question: "What should you do if fingers under a cast feel numb or look blue?",
-    options: ["Tell a grown-up right away.", "Put an object inside the cast.", "Wait and see if it goes away."],
+    options: ["Tell a grown-up right away.", "Put an object inside the cast to scratch.", "Wait and see if it goes away."],
     answer: 0,
   },
 ];
@@ -4878,11 +5095,10 @@ function LeaderboardPage({ entries, error, onBack }: { entries: LeaderboardEntry
       <header className="leaderboard-topbar">
         <button className="lesson-back" type="button" onClick={onBack}>← Back to dashboard</button>
         <BoneLogo />
-        <span className="leaderboard-mark">🏆 TOP 20</span>
+        <span className="leaderboard-mark">TOP 20</span>
       </header>
       <div className="leaderboard-shell">
         <section className="leaderboard-hero">
-          <span className="leaderboard-cup" aria-hidden="true">🏆</span>
           <span className="eyebrow">THE BONEYARD HALL OF FAME</span>
           <h1>Star chasers</h1>
           <p>Who collected the most stars in a single Bone Bonanza run?</p>
@@ -4898,7 +5114,7 @@ function LeaderboardPage({ entries, error, onBack }: { entries: LeaderboardEntry
                 key={level}
                 onClick={() => setDifficulty(level)}
               >
-                {level === "easy" ? "🌱 Easy" : "💀 Hard"}
+                {level === "easy" ? "Easy" : "Hard"}
               </button>
             ))}
           </div>
@@ -4909,20 +5125,18 @@ function LeaderboardPage({ entries, error, onBack }: { entries: LeaderboardEntry
             <ol className="leaderboard-list">
               {rankedEntries.map((entry, index) => (
                 <li className={`leaderboard-row ${index < 3 ? `leaderboard-rank-${index + 1}` : ""}`} key={`${entry.username}-${entry.achievedAt}`}>
-                  <span className="leaderboard-rank">{index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `#${index + 1}`}</span>
+                  <span className="leaderboard-rank">#{index + 1}</span>
                   <span className="leaderboard-player"><span className="leaderboard-player-avatar">{entry.username.charAt(0).toUpperCase()}</span><strong>{entry.username}</strong></span>
-                  <span className="leaderboard-score"><strong>{entry.stars}</strong><small>★</small></span>
+                  <span className="leaderboard-score"><strong>{entry.stars}</strong><small>{entry.stars === 1 ? "star" : "stars"}</small></span>
                 </li>
               ))}
             </ol>
           ) : (
             <div className="leaderboard-empty">
-              <span aria-hidden="true">⭐</span>
               <strong>No {difficulty} scores yet!</strong>
               <p>Play Bone Bonanza and collect stars to claim a spot here.</p>
             </div>
           )}
-          <p className="leaderboard-footnote">Each player’s best single-run star total is shown. Scores are saved in this browser.</p>
         </section>
       </div>
     </main>
@@ -4934,11 +5148,13 @@ function ProfilePage({
   profile,
   onBack,
   onSave,
+  onChangePassword,
 }: {
   account: Account;
   profile: Profile;
   onBack: () => void;
   onSave: (updatedAccount: Account) => { ok: boolean; message?: string } | Promise<{ ok: boolean; message?: string }>;
+  onChangePassword: (currentPassword: string, newPassword: string) => { ok: boolean; message?: string } | Promise<{ ok: boolean; message?: string }>;
 }) {
   const [firstName, setFirstName] = useState(account.firstName);
   const [lastName, setLastName] = useState(account.lastName);
@@ -4946,6 +5162,11 @@ function ProfilePage({
   const [email, setEmail] = useState(account.email);
   const [draftProfile, setDraftProfile] = useState<Profile>(() => normalizeProfile(profile));
   const [message, setMessage] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   function toggleArray(field: "sports" | "activities" | "reasonsForJoining", value: string) {
     const current = draftProfile[field];
@@ -4973,6 +5194,27 @@ function ProfilePage({
     setMessage(result.ok ? "Your profile has been saved." : result.message ?? "We couldn’t save your profile.");
   }
 
+  async function submitPasswordChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (newPassword !== confirmNewPassword) {
+      setPasswordMessage("The new passwords don’t match. Please retype your new password.");
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const result = await onChangePassword(currentPassword, newPassword);
+      setPasswordMessage(result.ok ? "Your password has been changed." : result.message ?? "Your password couldn’t be changed.");
+      if (result.ok) {
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmNewPassword("");
+      }
+    } finally {
+      setIsChangingPassword(false);
+    }
+  }
+
   return (
     <main className="profile-page">
       <header className="profile-topbar">
@@ -4991,7 +5233,8 @@ function ProfilePage({
           </div>
         </section>
 
-        <form className="profile-form" onSubmit={submit}>
+        <div className="profile-form">
+        <form onSubmit={submit}>
           <section className="profile-card">
             <div className="profile-card-heading">
               <span className="profile-card-icon"><Icon><><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="7" r="4" /></></Icon></span>
@@ -5102,6 +5345,33 @@ function ProfilePage({
             <button className="primary-button" type="submit">Save profile</button>
           </div>
         </form>
+        <form className="profile-card password-change-form" onSubmit={submitPasswordChange}>
+          <div className="profile-card-heading">
+            <span className="profile-card-icon yellow"><Icon><><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></></Icon></span>
+            <div><h2>Change password</h2><p>Enter your current password, then confirm your new one.</p></div>
+          </div>
+          <div className="profile-fields password-fields">
+            <label>
+              <span>Current password</span>
+              <input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required autoComplete="current-password" />
+            </label>
+            <label>
+              <span>New password</span>
+              <input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={4} autoComplete="new-password" />
+            </label>
+            <label>
+              <span>Retype new password</span>
+              <input type="password" value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} required minLength={4} autoComplete="new-password" />
+            </label>
+          </div>
+          <div className="profile-actions">
+            {passwordMessage && <p className={passwordMessage.startsWith("Your password has") ? "profile-save-success" : "profile-save-error"} role="status">{passwordMessage}</p>}
+            <button className="primary-button" type="submit" disabled={isChangingPassword}>
+              {isChangingPassword ? "Saving..." : "Save new password"}
+            </button>
+          </div>
+        </form>
+        </div>
       </div>
     </main>
   );
@@ -5170,7 +5440,7 @@ function ShopPage({
       <header className="shop-topbar">
         <button className="lesson-back" type="button" onClick={onBack}>← Back to dashboard</button>
         <BoneLogo />
-        <div className="shop-xp"><span aria-hidden="true">✦</span> {xp} XP</div>
+        <div className="shop-xp">{xp} XP</div>
       </header>
 
       <div className="shop-shell">
@@ -5179,9 +5449,9 @@ function ShopPage({
             <span className="eyebrow">BENNY'S STYLE LAB</span>
             <h1>Give Benny a glow-up!</h1>
             <p>Trade your hard-earned XP for a fresh new look. Pick a favorite, then wear it on your next adventure.</p>
-            <div className="shop-wallet"><span aria-hidden="true">✦</span><strong>{xp} XP</strong><small>ready to spend</small></div>
+            <div className="shop-wallet"><strong>{xp} XP</strong><small>ready to spend</small></div>
           </div>
-          <div className="shop-hero-mascot"><span className="shop-sparkle sparkle-one">✦</span><span className="shop-sparkle sparkle-two">✧</span><Mascot skin={equippedSkin} /></div>
+          <div className="shop-hero-mascot"><Mascot skin={equippedSkin} /></div>
         </section>
 
         <div className="shop-title-row">
@@ -5198,7 +5468,6 @@ function ShopPage({
             return (
               <article className={`skin-card skin-card-${skin.theme}`} key={skin.id}>
                 <div className="skin-art">
-                  <span className="skin-emoji" aria-hidden="true">{skin.emoji}</span>
                   <Mascot small skin={skin.id} />
                   {equipped && <span className="skin-equipped-tag">Wearing</span>}
                 </div>
@@ -5211,7 +5480,7 @@ function ShopPage({
                     disabled={equipped || (!owned && !canAfford)}
                     onClick={() => handleSkin(skin)}
                   >
-                    {equipped ? "Equipped ✓" : owned ? "Wear this skin" : <><span aria-hidden="true">✦</span> {skin.price} XP</>}
+                    {equipped ? "Equipped ✓" : owned ? "Wear this skin" : `${skin.price} XP`}
                   </button>
                 </div>
               </article>
@@ -5281,7 +5550,9 @@ function Home({
   onEquipSkin: (skinId: BennySkinId) => Promise<{ ok: boolean; message: string }>;
   onSignOut: () => void;
 }) {
-  const [message, setMessage] = useState("Your bones are living tissue. That means they can fix themselves!");
+  const [dailyBoneFacts, setDailyBoneFacts] = useState(getDailyBoneFacts);
+  const [factIndex, setFactIndex] = useState(0);
+  const [lessonNotice, setLessonNotice] = useState("");
   const [completedLessons, setCompletedLessons] = useState<number[]>(() => [
     ...(lesson1QuizCompleted ? [0] : []),
     ...(lesson2FinalQuizScoringCompleted ? [1] : []),
@@ -5293,7 +5564,6 @@ function Home({
   const [showGame, setShowGame] = useState(false);
   const [showShop, setShowShop] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [resumeProgress, setResumeProgress] = useState(false);
   const lastDisplayedXp = useRef(xp);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const hasStartedLessons = Boolean(
@@ -5304,6 +5574,25 @@ function Home({
     lesson4QuizCompleted ||
     lesson5QuizCompleted
   );
+
+  useEffect(() => {
+    const refreshDailyFacts = () => {
+      setDailyBoneFacts((current) => {
+        const next = getDailyBoneFacts();
+        return current.dateKey === next.dateKey ? current : next;
+      });
+    };
+    const intervalId = window.setInterval(refreshDailyFacts, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    setFactIndex(0);
+  }, [dailyBoneFacts.dateKey]);
+
+  function showNextBoneFact() {
+    setFactIndex((current) => 1 - current);
+  }
 
   useEffect(() => {
     if (!activeLesson && !showGame && !showShop) {
@@ -5346,9 +5635,10 @@ function Home({
     return (
       <BoneLesson
         onBack={() => setActiveLesson(null)}
+        onNextLesson={() => setActiveLesson(1)}
         onPlayGame={() => setShowGame(true)}
         xpAlreadyClaimed={lesson1QuizCompleted}
-        initialSlide={resumeProgress && lessonProgress?.lessonIndex === 0 ? lessonProgress.slideIndex : 0}
+        initialSlide={getLessonSlide(lessonProgress, 0)}
         onProgress={onLessonProgress}
         onQuizComplete={onLessonQuizComplete}
         onComplete={() => {
@@ -5366,8 +5656,9 @@ function Home({
     return (
       <FractureLesson
         onBack={() => setActiveLesson(null)}
+        onNextLesson={() => setActiveLesson(2)}
         finalQuizXpAlreadyClaimed={lesson2FinalQuizScoringCompleted}
-        initialSlide={resumeProgress && lessonProgress?.lessonIndex === 1 ? lessonProgress.slideIndex : 0}
+        initialSlide={getLessonSlide(lessonProgress, 1)}
         onProgress={onLessonProgress}
         onQuizComplete={onLesson2QuizComplete}
         onComplete={() => {
@@ -5385,8 +5676,9 @@ function Home({
     return (
       <HealingLesson
         onBack={() => setActiveLesson(null)}
+        onNextLesson={() => setActiveLesson(3)}
         xpAlreadyClaimed={lesson3QuizCompleted}
-        initialSlide={resumeProgress && lessonProgress?.lessonIndex === 2 ? lessonProgress.slideIndex : 0}
+        initialSlide={getLessonSlide(lessonProgress, 2)}
         onProgress={onLessonProgress}
         onQuizComplete={onLesson3QuizComplete}
         onComplete={() => {
@@ -5404,8 +5696,9 @@ function Home({
     return (
       <CastLesson
         onBack={() => setActiveLesson(null)}
+        onNextLesson={() => setActiveLesson(4)}
         xpAlreadyClaimed={lesson4QuizCompleted}
-        initialSlide={resumeProgress && lessonProgress?.lessonIndex === 3 ? lessonProgress.slideIndex : 0}
+        initialSlide={getLessonSlide(lessonProgress, 3)}
         onProgress={onLessonProgress}
         onQuizComplete={onLesson4QuizComplete}
         onComplete={() => {
@@ -5424,7 +5717,7 @@ function Home({
       <XrayLesson
         onBack={() => setActiveLesson(null)}
         xpAlreadyClaimed={lesson5QuizCompleted}
-        initialSlide={resumeProgress && lessonProgress?.lessonIndex === 4 ? lessonProgress.slideIndex : 0}
+        initialSlide={getLessonSlide(lessonProgress, 4)}
         onProgress={onLessonProgress}
         onQuizComplete={onLesson5QuizComplete}
         onComplete={() => {
@@ -5445,12 +5738,12 @@ function Home({
       (index === 3 && lesson3QuizCompleted) ||
       (index === 4 && lesson4QuizCompleted)
     ) {
-      setResumeProgress(lessonProgress?.lessonIndex === index && !completedLessons.includes(index));
       setActiveLesson(index);
+      setLessonNotice("");
       return;
     }
 
-    setMessage(`${title} is locked. Complete the earlier lessons to unlock it.`);
+    setLessonNotice(`${title} is locked. Complete the earlier lessons to unlock it.`);
   }
 
   return (
@@ -5472,7 +5765,7 @@ function Home({
             <span>Shop</span>
           </button>
           <button className="leaderboard-nav-button" type="button" onClick={onOpenLeaderboard} aria-label="Open leaderboard">
-            <span aria-hidden="true">🏆</span><span>Leaderboard</span>
+            <span>Leaderboard</span>
           </button>
           <div className="profile-menu-wrap" ref={profileMenuRef}>
             <button
@@ -5505,7 +5798,6 @@ function Home({
             <div className="welcome-actions">
               <button className="dark-button" type="button" onClick={() => {
                 const progress = lessonProgress ?? { lessonIndex: 0, slideIndex: 0 };
-                setResumeProgress(true);
                 setActiveLesson(progress.lessonIndex);
               }}>
                 {hasStartedLessons ? "Continue where I left off" : "Start lesson 1"} <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
@@ -5563,6 +5855,7 @@ function Home({
                 );
               })}
             </div>
+            {lessonNotice && <p className="muted" role="status">{lessonNotice}</p>}
           </div>
 
           <aside>
@@ -5588,10 +5881,18 @@ function Home({
 
             <section className="fact-card">
               <span className="fact-label">BENNY’S BONE FACT</span>
-              <p>{message}</p>
+              <motion.p
+                key={factIndex}
+                initial={{ rotateY: 90, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                transition={{ duration: 0.35 }}
+                style={{ transformPerspective: 600, transformStyle: "preserve-3d" }}
+              >
+                {dailyBoneFacts.facts[factIndex]}
+              </motion.p>
               <div className="fact-footer">
-                <span>Wild, right?</span>
-                <button type="button" aria-label="Show another fact" onClick={() => setMessage("A grown-up has 206 bones, but babies start with about 270!")}>
+                <span>Flip for another fact!</span>
+                <button type="button" aria-label="Flip to another bone fact" onClick={showNextBoneFact}>
                   <Icon><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5" /></Icon>
                 </button>
               </div>
@@ -5749,6 +6050,14 @@ export default function App() {
             return { ok: true };
           } catch (error) {
             return { ok: false, message: error instanceof Error ? error.message : "Your profile couldn’t be saved." };
+          }
+        }}
+        onChangePassword={async (currentPassword, newPassword) => {
+          try {
+            const result = await serializeAccountMutation(() => changePassword(currentPassword, newPassword));
+            return { ok: true, message: result.message };
+          } catch (error) {
+            return { ok: false, message: error instanceof Error ? error.message : "Your password couldn’t be changed." };
           }
         }}
       />
